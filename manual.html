@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>anotherstrike: руководство</title>
+<style>
+:root{
+  --bg:#fff;--fg:#1b2130;--mut:#566072;--line:#dde2ec;--code:#f1f4f9;
+  --acc:#1d5fc4;--hot:#e8892b;--card:#fff;--shadow:0 1px 2px rgba(16,33,63,.06),0 8px 24px rgba(16,33,63,.06);
+  color-scheme:light
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#141a26;--fg:#e6eaf2;--mut:#9da8bb;--line:#2c364a;--code:#1d2534;
+  --acc:#7fb0ff;--hot:#ffab52;--card:#182031;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:hidden}
+
+/* ---------- Шапка ---------- */
+header{
+  padding:56px 24px;background:linear-gradient(135deg,#10213f 0%,#1a3560 60%,#22406f 100%);
+  color:#fff;border-bottom:6px solid var(--hot);position:relative
+}
+header>div{max-width:1150px;margin:auto;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(28px,6vw,52px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+header p{margin:0;max-width:36em;color:#c8d6f0}
+.lang{display:flex;gap:0;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;flex-shrink:0}
+.lang button{
+  background:transparent;color:#c8d6f0;border:0;padding:8px 18px;font:600 14px/1 inherit;
+  cursor:pointer;transition:background .2s,color .2s;letter-spacing:.04em
+}
+.lang button[aria-pressed=true]{background:var(--hot);color:#10213f}
+.lang button:hover:not([aria-pressed=true]){background:rgba(255,255,255,.12);color:#fff}
+
+/* ---------- Сетка: контент слева, навигация справа ---------- */
+.page{
+  display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:40px;
+  max-width:1150px;margin:auto;padding:0 24px
+}
+main{padding-bottom:80px;min-width:0;order:1}
+nav{
+  order:2;position:sticky;top:0;align-self:start;padding-top:32px;
+  display:flex;flex-direction:column;gap:2px;max-height:100vh;overflow:auto;
+  padding-bottom:24px;scrollbar-width:thin
+}
+nav a{
+  padding:7px 12px;color:var(--mut);text-decoration:none;border-right:3px solid var(--line);
+  border-left:0;transition:color .15s,border-color .15s,background .15s;border-radius:6px 0 0 6px
+}
+nav a:hover,nav a:focus-visible{color:var(--fg);border-color:var(--hot);background:var(--code)}
+nav a.active{color:var(--fg);border-color:var(--hot);font-weight:600}
+
+/* ---------- Общие элементы ---------- */
+a{color:var(--acc)}
+h2{font-size:clamp(24px,4vw,28px);margin:56px 0 12px;padding-bottom:8px;border-bottom:3px solid var(--hot);letter-spacing:-.01em}
+h3{margin-top:32px;font-size:1.18em}
+h2,h3{scroll-margin-top:70px;line-height:1.3}
+code,kbd{background:var(--code);font:.9em Consolas,ui-monospace,monospace;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+kbd{border:1px solid var(--line);border-bottom-width:3px}
+pre{
+  background:var(--code);padding:16px 18px;overflow-x:auto;border-radius:10px;
+  border-left:4px solid var(--acc);position:relative;box-shadow:var(--shadow);tab-size:4
+}
+pre code{padding:0;overflow-wrap:normal}
+pre button{
+  position:absolute;top:8px;right:8px;border:1px solid var(--line);background:var(--bg);
+  color:var(--fg);border-radius:6px;cursor:pointer;font-size:.78em;padding:4px 10px;
+  opacity:0;transition:opacity .15s,background .15s
+}
+pre:hover button,pre:focus-within button{opacity:1}
+pre button:hover{background:var(--code)}
+pre button:focus-visible{opacity:1;outline:2px solid var(--acc)}
+@media(hover:none){pre button{opacity:1}}
+
+aside{
+  border-left:4px solid var(--hot);background:var(--code);padding:12px 16px;
+  margin:16px 0;border-radius:0 10px 10px 0
+}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:0;list-style:none;counter-reset:s}
+.steps li{
+  counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:18px;
+  display:flex;flex-direction:column;gap:6px;background:var(--card);box-shadow:var(--shadow);
+  transition:transform .15s,border-color .15s
+}
+.steps li:hover{transform:translateY(-2px);border-color:var(--hot)}
+.steps li::before{content:counter(s);font-size:34px;font-weight:700;color:var(--hot);line-height:1}
+
+.w{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid var(--line)}
+.w table{border-collapse:collapse;width:100%;font-size:.92em;min-width:420px}
+th{background:var(--code);position:sticky;top:0}
+td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:var(--code)}
+
+details{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 14px;background:var(--card);transition:border-color .15s}
+details[open]{border-color:var(--hot)}
+summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none;display:flex;align-items:baseline;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--hot);transition:transform .2s;flex-shrink:0}
+details[open] summary::before{transform:rotate(90deg)}
+summary span{color:var(--mut);font-size:.85em;font-weight:400;margin-left:4px}
+
+/* ---------- Планшеты ---------- */
+@media(max-width:1000px){
+  .page{grid-template-columns:minmax(0,1fr) 180px;gap:24px}
+}
+
+/* ---------- Мобильные: портрет ---------- */
+@media(max-width:800px) and (orientation:portrait){
+  header{padding:40px 18px 32px}
+  header>div{gap:16px}
+  .page{display:block;padding:0 16px}
+  nav{
+    position:sticky;top:0;order:0;flex-direction:row;overflow-x:auto;overflow-y:hidden;
+    white-space:nowrap;background:var(--bg);padding:8px 0;z-index:10;
+    border-bottom:1px solid var(--line);gap:4px;max-height:none;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)
+  }
+  nav::-webkit-scrollbar{display:none}
+  nav a{
+    border:0;border-bottom:3px solid transparent;border-radius:8px;padding:8px 12px;
+    flex-shrink:0;font-size:.92em
+  }
+  nav a:hover,nav a:focus-visible{background:var(--code)}
+  nav a.active{border-bottom-color:var(--hot);background:var(--code)}
+  h2,h3{scroll-margin-top:64px}
+}
+
+/* ---------- Мобильные: альбом ---------- */
+@media(max-height:520px) and (orientation:landscape){
+  header{padding:24px 18px;border-bottom-width:4px}
+  header h1{font-size:clamp(22px,4vw,32px);margin-bottom:4px}
+  header p{font-size:.88em}
+  .page{grid-template-columns:minmax(0,1fr) 150px;gap:16px;padding:0 16px}
+  nav{
+    position:sticky;top:0;flex-direction:column;max-height:100vh;overflow:auto;
+    padding-top:12px;white-space:normal;border-bottom:0;background:transparent
+  }
+  nav a{padding:5px 10px;font-size:.82em;border-radius:0}
+  main{padding-bottom:40px}
+  h2{margin-top:28px;font-size:22px}
+  h2,h3{scroll-margin-top:12px}
+  .steps{grid-template-columns:1fr 1fr}
+  .steps li{padding:12px}
+  .steps li::before{font-size:24px}
+  pre{padding:10px 12px;font-size:.85em}
+  aside{margin:10px 0;padding:8px 12px}
+}
+
+/* ---------- Очень узкие экраны ---------- */
+@media(max-width:420px){
+  header{padding:32px 14px 26px}
+  .page{padding:0 12px}
+  pre{font-size:.84em;padding:12px 12px 12px 14px}
+  .w table{min-width:340px}
+  summary{font-size:.96em}
+}
+
+/* ---------- Печать ---------- */
+@media print{
+  header{background:none;color:#000;border-bottom:2px solid #000}
+  .lang,nav,pre button{display:none}
+  .page{display:block}
+  pre,aside,.w table{border:1px solid #ccc}
+}
+</style>
+
+<header>
+  <div>
+    <div>
+      <h1 data-i18n="h1">Свой сервер прямо в браузере</h1>
+      <p data-i18n="lead">Полное руководство по anotherstrike: запустить, настроить и придумать свои правила игры.</p>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+<nav id="toc">
+  <a href="#about" data-i18n="nav.about">О проекте</a>
+  <a href="#compare" data-i18n="nav.compare">Сравнение с CS</a>
+  <a href="#start" data-i18n="nav.start">Начало</a>
+  <a href="#install" data-i18n="nav.install">Запуск</a>
+  <a href="#hosting" data-i18n="nav.hosting">Файлы на сайте</a>
+  <a href="#play" data-i18n="nav.play">Для игроков</a>
+  <a href="#server" data-i18n="nav.server">server.ini</a>
+  <a href="#mods" data-i18n="nav.mods">mods.ini</a>
+  <a href="#admin" data-i18n="nav.admin">Админка</a>
+  <a href="#funcs" data-i18n="nav.funcs">Функции</a>
+  <a href="#content" data-i18n="nav.content">Карты, боты, помощь</a>
+  <a href="#dev" data-i18n="nav.dev">Моды</a>
+</nav>
+
+<main>
+<h2 id="about" data-i18n="about.h2">О проекте</h2>
+<p data-i18n="about.p1">anotherstrike это самостоятельный сетевой шутер в духе Counter-Strike 1.6, который запускается в браузере. Игроку не нужно ничего устанавливать: он открывает ссылку и подключается. Проект читает карты и модели форматов GoldSrc (<code>.bsp</code> v30, <code>.mdl</code> v10), но работает на собственном коде, а не на движке Valve.</p>
+<h3 data-i18n="about.parts">Из чего состоит</h3>
+<div class="w"><table>
+<tr><th data-i18n="about.pt.h0">Часть</th><th data-i18n="about.pt.h1">Что делает</th><th data-i18n="about.pt.h2">На чём написана</th></tr>
+<tr><td data-i18n="about.pt.r0c0">Сервер</td><td data-i18n="about.pt.r0c1">правила игры, физика, попадания, моды, база данных</td><td data-i18n="about.pt.r0c2">C, SQLite</td></tr>
+<tr><td data-i18n="about.pt.r1c0">Клиент</td><td data-i18n="about.pt.r1c1">графика, предсказание движения, HUD</td><td data-i18n="about.pt.r1c2">C → WebAssembly, WebGL2</td></tr>
+<tr><td data-i18n="about.pt.r2c0">Веб-часть</td><td data-i18n="about.pt.r2c1">загрузка, меню, консоль, звук, сенсорное управление</td><td data-i18n="about.pt.r2c2">JavaScript</td></tr>
+<tr><td data-i18n="about.pt.r3c0">Боты</td><td data-i18n="about.pt.r3c1">отдельная программа, подключается как обычные игроки</td><td data-i18n="about.pt.r3c2">C</td></tr>
+</table></div>
+<h2 id="compare" data-i18n="cmp.h2">Сравнение с оригинальной CS 1.6</h2>
+<p data-i18n="cmp.p">Ниже сравнивается базовая игра без модов. Многое можно добавить или изменить модами.</p>
+<h3 data-i18n="cmp.tech">Техника</h3>
+<div class="w"><table>
+<tr><th data-i18n="cmp.t.h0">Что</th><th data-i18n="cmp.t.h1">CS 1.6</th><th data-i18n="cmp.t.h2">anotherstrike</th></tr>
+<tr><td data-i18n="cmp.t.r0c0">Запуск</td><td data-i18n="cmp.t.r0c1">установленная игра</td><td data-i18n="cmp.t.r0c2">ссылка в браузере, есть сенсорное управление</td></tr>
+<tr><td data-i18n="cmp.t.r1c0">Движок</td><td data-i18n="cmp.t.r1c1">GoldSrc</td><td data-i18n="cmp.t.r1c2">собственный, на C и WebGL2</td></tr>
+<tr><td data-i18n="cmp.t.r2c0">Связь</td><td data-i18n="cmp.t.r2c1">UDP</td><td data-i18n="cmp.t.r2c2">WebSocket (ws / wss)</td></tr>
+<tr><td data-i18n="cmp.t.r3c0">Игроков на сервере</td><td data-i18n="cmp.t.r3c1">до 32</td><td data-i18n="cmp.t.r3c2">лимит настраивается, по умолчанию 200; реальный предел зависит от железа и сети</td></tr>
+<tr><td data-i18n="cmp.t.r4c0">Расширения</td><td data-i18n="cmp.t.r4c1">Metamod, AMX Mod X (Pawn)</td><td data-i18n="cmp.t.r4c2">моды на C с горячей перезагрузкой; плагины AMXX не запускаются</td></tr>
+</table></div>
+<h3 data-i18n="cmp.game">Игровой процесс</h3>
+<div class="w"><table>
+<tr><th data-i18n="cmp.g.h0">Что</th><th data-i18n="cmp.g.h1">CS 1.6</th><th data-i18n="cmp.g.h2">anotherstrike</th></tr>
+<tr><td data-i18n="cmp.g.r0c0">Цели раунда</td><td data-i18n="cmp.g.r0c1">бомба, заложники</td><td data-i18n="cmp.g.r0c2">пока только уничтожить противника; по истечении времени побеждают CT</td></tr>
+<tr><td data-i18n="cmp.g.r1c0">Покупка оружия</td><td data-i18n="cmp.g.r1c1">за деньги в зоне покупки</td><td data-i18n="cmp.g.r1c2">экономики нет; выбор через меню мода gunmenu или прогресс за опыт в gunxp</td></tr>
+<tr><td data-i18n="cmp.g.r2c0">Оружие</td><td data-i18n="cmp.g.r2c1">24 вида огнестрельного, нож, 3 гранаты, щит</td><td data-i18n="cmp.g.r2c2">те же 24 вида, нож и 3 гранаты; щита нет</td></tr>
+<tr><td data-i18n="cmp.g.r3c0">Отдача</td><td data-i18n="cmp.g.r3c1">оригинальная</td><td data-i18n="cmp.g.r3c2">перенесена из ReGameDLL_CS; разброс AK-47 и M4A1 по умолчанию выключен (gv_spread)</td></tr>
+<tr><td data-i18n="cmp.g.r4c0">Броня</td><td data-i18n="cmp.g.r4c1">жилет и шлем, защита зависит от оружия</td><td data-i18n="cmp.g.r4c2">упрощённая: поглощает 15% урона от игроков, шлема нет</td></tr>
+<tr><td data-i18n="cmp.g.r5c0">Банихоп</td><td data-i18n="cmp.g.r5c1">скорость ограничивается, есть усталость</td><td data-i18n="cmp.g.r5c2">по умолчанию без ограничений и усталости (gv_bhopcap, gv_stamina)</td></tr>
+<tr><td data-i18n="cmp.g.r6c0">Зрители и радар</td><td data-i18n="cmp.g.r6c1">есть и то и другое</td><td data-i18n="cmp.g.r6c2">зрители есть, радара нет</td></tr>
+<tr><td data-i18n="cmp.g.r7c0">Дополнительно</td><td data-i18n="cmp.g.r7c1">через плагины</td><td data-i18n="cmp.g.r7c2">готовые моды: админка, дезматч, зомби, голосование за карту, статистика, погода</td></tr>
+</table></div>
+<p data-i18n="cmp.note">Это независимый проект, он не связан с Valve.</p>
+
+<h2 id="start" data-i18n="start.h2">Начало</h2>
+<p data-i18n="start.p">За несколько минут у вас будет свой сервер, на который можно позвать друзей. Всего два шага.</p>
+<ol class="steps">
+  <li><b data-i18n="start.s1b">Запустите</b><span data-i18n="start.s1s">Выберите карту и порт.</span><a href="#install" data-i18n="start.s1a">Как запустить</a></li>
+  <li><b data-i18n="start.s2b">Настройте под себя</b><span data-i18n="start.s2s">Гравитация, раунды, моды.</span><a href="#server" data-i18n="start.s2a">Настройки</a></li>
+</ol>
+
+<h2 id="install" data-i18n="install.h2">Запуск</h2>
+<p data-i18n="install.p">Сервер уже готовая программа, его нужно только запустить. Откройте терминал в папке сервера.</p>
+<h3>Linux</h3>
+<pre><code>./anotherstrike -map fy_pool_day</code></pre>
+<h3>Windows</h3>
+<pre><code>anotherstrike.exe -map fy_pool_day
+runserver.bat              # сайт с игрой и сервер сразу</code></pre>
+<p data-i18n="install.after">После <code>runserver.bat</code> откройте в браузере <code>http://localhost:8000</code>.</p>
+<aside><b data-i18n="install.tipb">Совет.</b> <span data-i18n="install.tips">Если клиент лежит не в <code>..\client\project</code>, поправьте строку <code>SITE</code> в <code>runserver.bat</code>.</span></aside>
+<h3 data-i18n="install.vps">Постоянная работа на VPS</h3>
+<p data-i18n="install.vpsp">Чтобы сервер сам стартовал и перезапускался, создайте <code>/etc/systemd/system/anotherstrike.service</code>:</p>
+<pre><code>[Unit]
+Description=anotherstrike
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/anotherstrike
+ExecStart=/opt/anotherstrike/anotherstrike -map fy_pool_day -port 27015
+Restart=always
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<pre><code>sudo systemctl enable --now anotherstrike
+journalctl -u anotherstrike -f     # смотреть лог</code></pre>
+<h3 data-i18n="install.domain">Свой домен и HTTPS</h3>
+<p data-i18n="install.domainp">Если сайт открывается по <code>https</code>, игра подключается к <code>wss://ваш-домен/csws</code>. Пример для Caddy, он сам получит сертификат:</p>
+<pre><code>example.com {
+    reverse_proxy /csws 127.0.0.1:27015
+    root * /opt/anotherstrike/site
+    file_server
+}</code></pre>
+
+<h2 id="hosting" data-i18n="hosting.h2">Файлы на сайте</h2>
+<p data-i18n="hosting.p">Игра открывается в браузере, поэтому все её файлы лежат на сайте. Всего это около 66 МБ. Не обязательно держать всё в одном большом <code>engine.data</code>: модели, звуки, спрайты, небо и текстуры можно положить отдельными файлами, и клиент скачает каждый, когда он понадобится.</p>
+<h3 data-i18n="hosting.tree">Структура папок сайта</h3>
+<pre><code>site/
+├── index.html
+├── main.js и остальные .js
+├── engine.css
+├── engine.js
+├── engine.wasm
+├── engine.data          основной пакет
+├── models/
+│   ├── gign.mdl         модели игроков, шапки, v_ p_ w_ оружие
+│   └── gignT.mdl        текстуры модели, если они отдельным файлом
+├── sound/
+│   ├── weapons/         .wav
+│   ├── player/
+│   └── mymod/
+├── sprites/
+│   ├── hud.txt
+│   ├── weapon_ak47.txt
+│   └── 640_pain.spr     и остальные .spr
+├── sky/
+│   └── space.jpg        для gv_skybox = pano:space
+└── wads/
+    ├── wads.txt         список WAD, по имени в строке
+    └── cstrike.wad      текстуры карт</code></pre>
+<p data-i18n="hosting.wadsex">Пример <code>wads/wads.txt</code>:</p>
+<pre><code>cstrike.wad
+halflife.wad</code></pre>
+<h3 data-i18n="hosting.what">Что где брать клиенту</h3>
+<div class="w"><table>
+<tr><th data-i18n="hosting.th1">Файлы</th><th data-i18n="hosting.th2">Откуда</th><th data-i18n="hosting.th3">Когда</th></tr>
+<tr><td data-i18n="hosting.r1a">Модели, звуки, спрайты</td><td data-i18n="hosting.r1b">папки models, sound, sprites</td><td data-i18n="hosting.r1c">когда впервые понадобились</td></tr>
+<tr><td data-i18n="hosting.r2a">Небо</td><td>sky</td><td data-i18n="hosting.r2c">при включении панорамы</td></tr>
+<tr><td data-i18n="hosting.r3a">Текстуры карт</td><td>wads</td><td data-i18n="hosting.r3c">при загрузке карты</td></tr>
+<tr><td data-i18n="hosting.r4a">Карты .bsp</td><td data-i18n="hosting.r4b">с игрового сервера, на сайт их класть не нужно</td><td data-i18n="hosting.r4c">при входе и смене карты</td></tr>
+</table></div>
+<h3 data-i18n="hosting.rules">Правила</h3>
+<ul>
+<li data-i18n="hosting.li1"><b>Что уже есть в <code>engine.data</code>, с сайта не скачивается.</b> Чтобы первая загрузка стала меньше, эти файлы не должны быть внутри пакета. Если заменяете встроенный файл, дайте новому другое имя.</li>
+<li data-i18n="hosting.li2"><code>decals.wad</code> (следы пуль) должен быть внутри <code>engine.data</code>: отдельно клиент его не скачивает.</li>
+<li data-i18n="hosting.li3">Регистр букв в именах должен совпадать. Проще называть всё маленькими буквами (кроме <code>T</code> в файлах текстур).</li>
+<li data-i18n="hosting.li4">На отсутствующий файл сайт должен отвечать ошибкой 404, а не главной страницей.</li>
+<li data-i18n="hosting.li5">Добавили файл: попросите игроков обновить страницу.</li>
+</ul>
+<h3 data-i18n="hosting.where">Где разместить</h3>
+<p data-i18n="hosting.wherep">Подойдёт любой веб-сервер: Caddy, nginx или обычный хостинг статических файлов. Папки должны лежать рядом с <code>index.html</code>. Пример для Caddy со сжатием:</p>
+<pre><code>example.com {
+    encode gzip zstd
+    reverse_proxy /csws 127.0.0.1:27015
+    root * /opt/anotherstrike/site
+    file_server
+}</code></pre>
+<p data-i18n="hosting.console">Если файл не загрузился, откройте консоль браузера (F12) и найдите строки <code>[assets]</code>, <code>[sound]</code> или <code>[map]</code>.</p>
+
+<h2 id="play" data-i18n="play.h2">Для игроков</h2>
+<p data-i18n="play.p">То, что стоит показать вашим игрокам.</p>
+<h3 data-i18n="play.keys">Клавиши</h3>
+<div class="w"><table>
+<tr><th data-i18n="play.th1">Клавиша</th><th data-i18n="play.th2">Действие</th></tr>
+<tr><td><kbd>W A S D</kbd></td><td data-i18n="play.k1">движение</td></tr>
+<tr><td><kbd>B</kbd></td><td data-i18n="play.k2">меню оружия</td></tr>
+<tr><td><kbd>Tab</kbd></td><td data-i18n="play.k3">таблица очков</td></tr>
+<tr><td><kbd>V</kbd></td><td data-i18n="play.k4">вид от третьего лица</td></tr>
+<tr><td><kbd>M</kbd></td><td data-i18n="play.k5">меню сервера</td></tr>
+<tr><td><kbd>~ / Ё</kbd></td><td data-i18n="play.k6">консоль</td></tr>
+<tr><td><kbd>Y, U</kbd></td><td data-i18n="play.k7">чат и чат команды</td></tr>
+<tr><td><kbd>G</kbd></td><td data-i18n="play.k8">выбросить оружие</td></tr>
+<tr><td><kbd>Q</kbd></td><td data-i18n="play.k9">предыдущее оружие</td></tr>
+<tr><td><kbd>H</kbd></td><td data-i18n="play.k10">зоны попадания, если разрешены</td></tr>
+</table></div>
+<h3 data-i18n="play.cmds">Команды в чате и консоли</h3>
+<div class="w"><table>
+<tr><th data-i18n="play.th3">Команда</th><th data-i18n="play.th4">Что делает</th></tr>
+<tr><td><code>/rank</code>, <code>/top</code></td><td data-i18n="play.c1">ваше место и лучшие игроки (мод stats)</td></tr>
+<tr><td><code>rtv</code></td><td data-i18n="play.c2">проголосовать за смену карты (mapvote)</td></tr>
+<tr><td><code>guns</code></td><td data-i18n="play.c3">меню оружия</td></tr>
+<tr><td><code>firelight</code></td><td data-i18n="play.c4">зажечь свет (lamp)</td></tr>
+</table></div>
+<h3 data-i18n="play.params">Параметры ссылки</h3>
+<p data-i18n="play.paramsp">Их дописывают к адресу сайта. Первый после знака <code>?</code>, остальные после <code>&amp;</code>.</p>
+<div class="w"><table>
+<tr><th data-i18n="play.th5">Параметр</th><th data-i18n="play.th6">Значения</th><th data-i18n="play.th7">Если не указан</th><th data-i18n="play.th8">Что делает</th></tr>
+<tr><td><code>server</code></td><td data-i18n="play.p1a">адрес вида <code>wss://сайт/csws</code> или <code>ws://IP:порт</code></td><td data-i18n="play.p1b">тот же домен (/csws), а без https порт 27015</td><td data-i18n="play.p1c">сервер, к которому подключиться</td></tr>
+<tr><td><code>name</code></td><td data-i18n="play.p2a">любой ник до 31 символа</td><td data-i18n="play.p2b">ник из меню или PlayerNNN</td><td data-i18n="play.p2c">ваш ник</td></tr>
+<tr><td><code>master</code></td><td data-i18n="play.p3a">адрес мастер-сервера</td><td data-i18n="play.p3b">/master на том же домене, а без https порт 8080</td><td data-i18n="play.p3c">откуда брать список серверов</td></tr>
+<tr><td><code>motd</code></td><td>0</td><td data-i18n="play.p4b">включено</td><td data-i18n="play.p4c">0 = не показывать окно приветствия</td></tr>
+<tr><td><code>hud</code></td><td>0</td><td data-i18n="play.p4b">включено</td><td data-i18n="play.p5c">0 = убрать отладочный текст</td></tr>
+<tr><td><code>rec</code></td><td data-i18n="play.p6a">достаточно написать <code>rec</code></td><td data-i18n="play.p6b">выключено</td><td data-i18n="play.p6c">запись действий для поиска ошибок</td></tr>
+<tr><td><code>trailpts</code></td><td data-i18n="play.p7a">число точек, не больше 65536</td><td data-i18n="play.p7b">4096, 8192 или 16384 по качеству устройства</td><td data-i18n="play.p7c">лимит следов гранат</td></tr>
+<tr><td><code>traildetail</code></td><td data-i18n="play.p8a">число больше 0 и меньше 20</td><td data-i18n="play.p8b">1, на телефоне 2</td><td data-i18n="play.p8c">больше число, реже точки следа</td></tr>
+<tr><td><code>lights</code></td><td data-i18n="play.p9a">0 и больше</td><td data-i18n="play.p9b">4, 8 или 16 по качеству</td><td data-i18n="play.p9c">сколько источников света видно; 0 = выключить</td></tr>
+<tr><td><code>lite</code></td><td data-i18n="play.p10a">0 или 1</td><td>1</td><td data-i18n="play.p10c">0 = отключить облегчённую графику</td></tr>
+<tr><td><code>taps</code></td><td data-i18n="play.p11a">1, 2 или 4 (0 = авто)</td><td>0</td><td data-i18n="play.p11c">сглаживание теней</td></tr>
+<tr><td><code>direct</code></td><td data-i18n="play.p12a">0 или 1</td><td>1</td><td data-i18n="play.p12c">0 = другой способ сглаживания, если есть проблемы с картинкой</td></tr>
+<tr><td><code>shcache</code></td><td data-i18n="play.p13a">0 или 1</td><td>1</td><td data-i18n="play.p13c">0 = не кешировать тени карты (для сравнения)</td></tr>
+</table></div>
+<pre><code>https://example.com/?name=Вася
+https://example.com/?server=wss://другой-сервер.com/csws&amp;motd=0
+https://example.com/?hud=0&amp;lights=0</code></pre>
+
+<h2 id="server">server.ini</h2>
+<p data-i18n="server.p">Это главный файл настроек. Откройте его блокнотом, поменяйте число после знака <code>=</code>, сохраните и <b>перезапустите сервер</b>.</p>
+<div class="w"><table>
+<tr><th data-i18n="server.th1">Настройка</th><th data-i18n="server.th2">По умолчанию</th><th data-i18n="server.th3">Что делает</th></tr>
+<tr><td><code>sv_decal_time</code></td><td><code>60</code></td><td data-i18n="server.r1">настройки сервера (применяются после перезапуска) секунд живёт след, 0 = выключить</td></tr>
+<tr><td><code>sv_decal_max</code></td><td><code>300</code></td><td data-i18n="server.r2">максимум следов (не больше 1024)</td></tr>
+<tr><td><code>gv_gravity</code></td><td><code>800</code></td><td data-i18n="server.r3">сила притяжения: меньше число, выше прыжки</td></tr>
+<tr><td><code>gv_roundtime</code></td><td><code>120</code></td><td data-i18n="server.r4">длина раунда в секундах</td></tr>
+<tr><td><code>gv_gametime</code></td><td><code>1800</code></td><td data-i18n="server.r5">сколько секунд идёт одна карта</td></tr>
+<tr><td><code>gv_friendlyfire</code></td><td><code>0</code></td><td data-i18n="server.r6">1 = можно ранить своих</td></tr>
+<tr><td><code>gv_nofalldamage</code></td><td><code>0</code></td><td data-i18n="server.r7">1 = падение не ранит</td></tr>
+<tr><td><code>gv_spawnhealth</code></td><td><code>100</code></td><td data-i18n="server.r8">здоровье при появлении</td></tr>
+<tr><td><code>gv_spawnarmor</code></td><td><code>0</code></td><td data-i18n="server.r9">броня при появлении</td></tr>
+<tr><td><code>gv_respawndelay</code></td><td><code>3</code></td><td data-i18n="server.r10">через сколько секунд погибший появится снова (там, где есть возрождение)</td></tr>
+<tr><td><code>gv_hitboxes</code></td><td><code>0</code></td><td data-i18n="server.r11">1 = разрешить просмотр зон попадания (клавиша H)</td></tr>
+<tr><td><code>gv_debughits</code></td><td><code>0</code></td><td data-i18n="server.r12">1 = записывать в лог каждый выстрел, для поиска ошибок. Обычно 0</td></tr>
+<tr><td><code>gv_mdlhits</code></td><td><code>1</code></td><td data-i18n="server.r13">1 = зоны попадания берутся из модели игрока, 0 = простые цилиндры</td></tr>
+</table></div>
+<h3 data-i18n="server.conn">Соединения</h3>
+<div class="w"><table>
+<tr><th data-i18n="server.th1">Настройка</th><th data-i18n="server.th2">По умолчанию</th><th data-i18n="server.th3">Что делает</th></tr>
+<tr><td><code>sv_timeout</code></td><td><code>15</code></td><td data-i18n="server.c1">секунд без единого пакета (pong тоже считается), после которых мёртвое соединение закрывается, а слот освобождается; 0 = никогда</td></tr>
+<tr><td><code>sv_afktime</code></td><td><code>0</code></td><td data-i18n="server.c2">секунд без usercmd от живого соединения до кика AFK (вкладка в фоне, сворачивание); 0 = выключено</td></tr>
+<tr><td><code>sv_maxperip</code></td><td><code>6</code></td><td data-i18n="server.c3">соединений с одного IP (за Caddy берётся X-Forwarded-For); 0 = без лимита. loopback (127.0.0.1) не ограничивается</td></tr>
+</table></div>
+<h3 data-i18n="server.chat">Чат</h3>
+<div class="w"><table>
+<tr><th data-i18n="server.th1">Настройка</th><th data-i18n="server.th2">По умолчанию</th><th data-i18n="server.th3">Что делает</th></tr>
+<tr><td><code>sv_chat_lines</code></td><td><code>8</code></td><td data-i18n="server.ch1">сколько последних сообщений чата видно на экране</td></tr>
+<tr><td><code>sv_chat_maxlen</code></td><td><code>100</code></td><td data-i18n="server.ch2">максимальная длина сообщения игрока, в символах (больше 200 не бывает)</td></tr>
+<tr><td><code>gv_playercollide</code></td><td><code>0</code></td><td data-i18n="server.ch3">коллизии 0 = нет, 1 = только между врагами, 2 = все твёрдые</td></tr>
+<tr><td><code>gv_knife_push</code></td><td><code>250</code></td><td data-i18n="server.ch4">толчок от удара ножом по любому игроку, юнитов/с: от бьющего / вверх (0 и 0 = выключить)</td></tr>
+<tr><td><code>gv_knife_push_up</code></td><td><code>120</code></td><td data-i18n="server.ch5">насколько удар ножом подбрасывает вверх</td></tr>
+</table></div>
+<h3 data-i18n="server.drop">Выброшенное оружие (g - бросить, q - предыдущее оружие)</h3>
+<div class="w"><table>
+<tr><th data-i18n="server.th1">Настройка</th><th data-i18n="server.th2">По умолчанию</th><th data-i18n="server.th3">Что делает</th></tr>
+<tr><td><code>gv_pickup_mode</code></td><td><code>0</code></td><td data-i18n="server.d1">подбор: 0 = пройти по оружию, 1 = нажать E (У в русской раскладке), наведя на него прицел</td></tr>
+<tr><td><code>gv_drop_time</code></td><td><code>60</code></td><td data-i18n="server.d2">сколько секунд оружие лежит на полу, 0 = до конца раунда</td></tr>
+</table></div>
+<h3 data-i18n="server.bhop">Прыжки и банихоп</h3>
+<div class="w"><table>
+<tr><th data-i18n="server.th1">Настройка</th><th data-i18n="server.th2">По умолчанию</th><th data-i18n="server.th3">Что делает</th></tr>
+<tr><td><code>gv_autobhop</code></td><td><code>1</code></td><td data-i18n="server.b1">1 = зажатый прыжок повторяется сам при приземлении, 0 = как в CS: нажимать каждый раз</td></tr>
+<tr><td><code>gv_bhopcap</code></td><td><code>0</code></td><td data-i18n="server.b2">1 = как в CS 1.6: прыжок на скорости выше 300 режет её до 240, 0 = скорость не ограничена</td></tr>
+<tr><td><code>gv_stamina</code></td><td><code>0</code></td><td data-i18n="server.b3">1 = усталость как в CS 1.6: частые прыжки ниже, после приземления замедление</td></tr>
+</table></div>
+<h3 data-i18n="server.surf">Сюрф</h3>
+<div class="w"><table>
+<tr><th data-i18n="server.th1">Настройка</th><th data-i18n="server.th2">По умолчанию</th><th data-i18n="server.th3">Что делает</th></tr>
+<tr><td><code>gv_airaccelerate</code></td><td><code>10</code></td><td data-i18n="server.s1">ускорение в воздухе (CS: 10, на серф-серверах 100-150), целое число</td></tr>
+<tr><td><code>gv_maxvelocity</code></td><td><code>2000</code></td><td data-i18n="server.s2">предел скорости по каждой оси, юнитов/с (не больше 65535)</td></tr>
+</table></div>
+<h3 data-i18n="server.sky">Небо и освещение (применяются после перезапуска)</h3>
+<div class="w"><table>
+<tr><th data-i18n="server.th1">Настройка</th><th data-i18n="server.th2">По умолчанию</th><th data-i18n="server.th3">Что делает</th></tr>
+<tr><td><code>gv_skybox</code></td><td><code>day</code></td><td data-i18n="server.sk1">day, evening, night, cloudy, nightcloudy, color:203050 (свой цвет, без #), pano:space (картинка sky/space.jpg на сайте)</td></tr>
+<tr><td><code>gv_lightval</code></td><td><code>1</code></td><td data-i18n="server.sk2">яркость освещения: 1 = обычная, 0.3 = темно, 2 = ярче</td></tr>
+<tr><td><code>gv_fog</code></td><td><code>0</code></td><td data-i18n="server.sk3">туман: 0 = нет, 0.3 = лёгкий, 1 = густой</td></tr>
+<tr><td><code>gv_shadows</code></td><td><code>2</code></td><td data-i18n="server.sk4">тени: 0 = выключены, 1 = как раньше, 2 = с тенями от обеих сторон стен</td></tr>
+<tr><td><code>gv_spread</code></td><td><code>0</code></td><td data-i18n="server.sk5">AK-47 и M4A1: 0 = пули ложатся в прицел (стоя и шагом), 1 = разброс как в CS 1.6</td></tr>
+<tr><td><code>gv_onegun</code></td><td><code>0</code></td><td data-i18n="server.onegun">1 = не больше одного основного оружия и одного пистолета</td></tr>
+<tr><td><code>gv_smoke</code></td><td><code>0</code></td><td data-i18n="server.sk6">дымовая граната: 0 = объёмный дым (быстрый), 1 = из спрайтов (старый вид), 2 = густая дымка (фигуры тонут в ней)</td></tr>
+<tr><td><code>gv_smoke_sprites</code></td><td><code>100</code></td><td data-i18n="server.sk7">сколько спрайтов в облаке на ПК (8..180), только для gv_smoke = 1. На телефоне берётся меньше</td></tr>
+<tr><td><code>gv_smoke_color</code></td><td><code>969696</code></td><td data-i18n="server.sk8">цвет густой дымки (только gv_smoke = 2), RRGGBB без #: 969696 серый, 4a5a22 болотный</td></tr>
+<tr><td><code>gv_secure</code></td><td><code>1</code></td><td data-i18n="server.secure">шифрование: 0 = выключено, 1 = по желанию клиента, 2 = обязательно</td></tr>
+</table></div>
+<h3 data-i18n="server.misc">Прочее</h3>
+<div class="w"><table>
+<tr><th data-i18n="server.th1">Настройка</th><th data-i18n="server.th2">По умолчанию</th><th data-i18n="server.th3">Что делает</th></tr>
+<tr><td><code>gv_map_weapons</code></td><td><code>1</code></td><td data-i18n="server.m1">0 = на карте не лежит оружие</td></tr>
+<tr><td><code>gv_item_respawn</code></td><td><code>30</code></td><td data-i18n="server.m2">через сколько секунд взятое оружие карты появится снова, 0 = в новом раунде</td></tr>
+<tr><td><code>gv_break_respawn</code></td><td><code>0</code></td><td data-i18n="server.m3">восстановление разбитых предметов карты, в секундах; 0 = по умолчанию</td></tr>
+<tr><td><code>gv_nade_on_death</code></td><td><code>0</code></td><td data-i18n="server.m4">1 = граната в руке убитого взрывается</td></tr>
+<tr><td><code>gv_nade_death_delay</code></td><td><code>0</code></td><td data-i18n="server.m5">через сколько секунд она взорвётся</td></tr>
+</table></div>
+<h3 data-i18n="server.sec">Шифрование и секреты</h3>
+<p data-i18n="server.secp"><code>gv_secure</code>: 0 выключено, 1 пускает и обычных, и шифрованных клиентов, 2 только шифрованных. Ключ <code>server.key</code> создаётся при первом запуске, открытая часть пишется в <code>server_key.h</code>.</p>
+<p data-i18n="server.secp2">Не передавайте и не выкладывайте <code>server.key</code>, <code>server.db*</code>, <code>keys.txt</code>, <code>admins.txt</code> и ключ мастер-сервера.</p>
+<h3 data-i18n="server.args">Параметры запуска</h3>
+<div class="w"><table>
+<tr><th data-i18n="server.ath1">Параметр</th><th data-i18n="server.ath2">Значение</th><th data-i18n="server.ath3">По умолчанию</th></tr>
+<tr><td><code>-port</code></td><td data-i18n="server.a1">порт</td><td>27015</td></tr>
+<tr><td><code>-map</code></td><td data-i18n="server.a2">стартовая карта (без .bsp)</td><td>—</td></tr>
+<tr><td><code>-maxplayers</code></td><td data-i18n="server.a3">максимум игроков, до MAX_PLAYERS − 1</td><td>200</td></tr>
+<tr><td><code>-mapdir</code></td><td data-i18n="server.a4">папка карт</td><td>maps</td></tr>
+<tr><td><code>-modeldir</code></td><td data-i18n="server.a5">папка моделей игроков</td><td>models</td></tr>
+<tr><td><code>-tick</code></td><td data-i18n="server.a6">тиков в секунду, 10–128</td><td>60</td></tr>
+<tr><td><code>-snap</code></td><td data-i18n="server.a7">снимков в секунду; tick должен делиться на snap</td><td>20</td></tr>
+<tr><td><code>-origin</code></td><td data-i18n="server.a8">адрес сайта, например https://mysite.com</td><td>—</td></tr>
+<tr><td><code>-config</code></td><td data-i18n="server.a9">файл настроек сервера</td><td>server.ini</td></tr>
+<tr><td><code>-mods</code></td><td data-i18n="server.a10">файл модов</td><td>mods.ini</td></tr>
+<tr><td><code>-db</code></td><td data-i18n="server.a11">файл базы, главнее db_file из [stats]</td><td>server.db</td></tr>
+<tr><td><code>-set</code></td><td data-i18n="server.a12">переменная на этот запуск: -set gv_gravity=600</td><td>—</td></tr>
+<tr><td><code>-mod</code></td><td data-i18n="server.a13">мод</td><td>—</td></tr>
+</table></div>
+
+<h2 id="mods">mods.ini</h2>
+<p data-i18n="mods.p">Нажмите на название мода, чтобы увидеть его настройки. Поменяли и сохранили файл: сервер подхватит это сам. В таблицах показано, что действует, если строки в файле нет. <code>—</code> значит пусто.</p>
+
+<details><summary><b>admin</b> <span data-i18n="mods.admin.s">первым в списке</span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>closed</code></td><td><code>0</code></td><td data-i18n="mods.admin.closed">1 = вход только с ключом из keys.txt (или админ)</td></tr>
+<tr><td><code>vote_ban_minutes</code></td><td><code>30</code></td><td data-i18n="mods.admin.ban">на сколько минут банить по голосованию</td></tr>
+</table></div></details>
+
+<details><summary><b>weather</b> <span></span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>day_seconds</code></td><td><code>1200</code></td><td data-i18n="mods.w1">длина игровых суток в секундах</td></tr>
+<tr><td><code>weather_seconds</code></td><td><code>180</code></td><td data-i18n="mods.w2">как часто заново выбирается погода</td></tr>
+<tr><td><code>clear</code></td><td><code>50</code></td><td data-i18n="mods.w3">шансы: ясно</td></tr>
+<tr><td><code>cloudy</code></td><td><code>30</code></td><td data-i18n="mods.w4">облачно</td></tr>
+<tr><td><code>overcast</code></td><td><code>20</code></td><td data-i18n="mods.w5">пасмурно</td></tr>
+<tr><td><code>fade</code></td><td><code>20</code></td><td data-i18n="mods.w6">плавный переход, секунд</td></tr>
+<tr><td><code>start_hour</code></td><td><code>12</code></td><td data-i18n="mods.w7">с какого часа начинать</td></tr>
+<tr><td><code>fog_chance</code></td><td><code>15</code></td><td data-i18n="mods.w8">вероятность тумана при смене погоды, %</td></tr>
+<tr><td><code>fog_density</code></td><td><code>0.5</code></td><td data-i18n="mods.w9">густота этого тумана, 0..1</td></tr>
+</table></div></details>
+
+<details><summary><b>deathmatch</b> <span></span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>team_score</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>respawn_delay</code></td><td><code>3</code></td><td></td></tr>
+<tr><td><code>ammo_reward</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>reward_teamkill</code></td><td><code>0</code></td><td></td></tr>
+<tr><td><code>streak_kills</code></td><td><code>3</code></td><td data-i18n="mods.dm1">0 = выключено</td></tr>
+<tr><td><code>streak_grenade</code></td><td><code>he</code></td><td>he, flash или smoke</td></tr>
+<tr><td><code>sounds</code></td><td><code>1</code></td><td data-i18n="mods.dm2">0 = выключить все звуки мода (файлы sound/dm/*.wav)</td></tr>
+<tr><td><code>sound_firstblood</code></td><td><code>1</code></td><td data-i18n="mods.dm3">первое убийство серии</td></tr>
+<tr><td><code>sound_streak</code></td><td><code>1</code></td><td data-i18n="mods.dm4">серии убийств (2, 3 и дальше до 255)</td></tr>
+<tr><td><code>sound_headshot</code></td><td><code>1</code></td><td data-i18n="mods.dm5">убийство в голову</td></tr>
+<tr><td><code>sound_global</code></td><td><code>0</code></td><td data-i18n="mods.dm6">0 = звук в мире от убийцы (тише с расстоянием), 1 = все слышат одинаково</td></tr>
+<tr><td><code>hp_per_kill</code></td><td><code>10</code></td><td data-i18n="mods.dm7">здоровье за каждое убийство, 0 = выключить</td></tr>
+<tr><td><code>hp_headshot</code></td><td><code>15</code></td><td data-i18n="mods.dm8">за убийство в голову (вместо hp_per_kill)</td></tr>
+<tr><td><code>hp_knife</code></td><td><code>20</code></td><td data-i18n="mods.dm9">за убийство ножом (вместо hp_per_kill)</td></tr>
+<tr><td><code>hp_max</code></td><td><code>100</code></td><td data-i18n="mods.dm10">выше этого убийства здоровье не поднимают</td></tr>
+<tr><td><code>hud_top</code></td><td><code>1</code></td><td data-i18n="mods.dm11">надпись с лидером: ник, убийства / смерти</td></tr>
+<tr><td><code>hud_place</code></td><td><code>1</code></td><td data-i18n="mods.dm12">надпись «Вы на N месте»</td></tr>
+<tr><td><code>hud_top_channel</code></td><td><code>12</code></td><td data-i18n="mods.dm13">каналы HUD 0..15 (15 занят scorehud, 14 — gunmenu)</td></tr>
+<tr><td><code>hud_place_channel</code></td><td><code>13</code></td><td></td></tr>
+<tr><td><code>hud_top_x</code></td><td><code>0.01</code></td><td data-i18n="mods.dm14">от левого края, 0..1 (-1 = по центру)</td></tr>
+<tr><td><code>hud_top_y</code></td><td><code>0.03</code></td><td data-i18n="mods.dm15">от верха, 0..1</td></tr>
+<tr><td><code>hud_place_x</code></td><td><code>0.01</code></td><td></td></tr>
+<tr><td><code>hud_place_y</code></td><td><code>0.07</code></td><td></td></tr>
+<tr><td><code>hud_labels</code></td><td><code>ru</code></td><td>ru или en</td></tr>
+</table></div></details>
+
+<details><summary><b>gunxp</b> <span data-i18n="mods.gunxp.s">вместо gunmenu, B = меню и магазин</span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>save_by</code></td><td><code>key</code></td><td data-i18n="mods.gx1">key = по ключу браузера, name = по нику</td></tr>
+<tr><td><code>keep_items</code></td><td><code>1</code></td><td data-i18n="mods.gx2">1 = покупки навсегда, 0 = до выхода с сервера</td></tr>
+<tr><td><code>xp_kill</code></td><td><code>10</code></td><td></td></tr>
+<tr><td><code>triple_kills</code></td><td><code>3</code></td><td></td></tr>
+<tr><td><code>triple_xp</code></td><td><code>3</code></td><td></td></tr>
+<tr><td><code>ultra_kills</code></td><td><code>6</code></td><td></td></tr>
+<tr><td><code>ultra_xp</code></td><td><code>5</code></td><td></td></tr>
+<tr><td><code>levels_1</code></td><td><code>—</code></td><td></td></tr>
+<tr><td><code>levels_2</code></td><td><code>—</code></td><td></td></tr>
+<tr><td><code>level_style</code></td><td><code>0</code></td><td data-i18n="mods.gx3">0 = оружие из меню, 1 = оружие выдаётся по уровню</td></tr>
+<tr><td><code>show_on_spawn</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>multi_pick</code></td><td><code>0</code></td><td data-i18n="mods.gm1">1 = оружие можно менять сколько угодно, 0 = один раз за раунд</td></tr>
+<tr><td><code>menu_seconds</code></td><td><code>15</code></td><td data-i18n="mods.gm2">через сколько секунд меню закроется само, 0 = никогда</td></tr>
+<tr><td><code>grenades</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>he_level</code></td><td><code>3</code></td><td></td></tr>
+<tr><td><code>flash_level</code></td><td><code>6</code></td><td></td></tr>
+<tr><td><code>smoke_level</code></td><td><code>9</code></td><td></td></tr>
+<tr><td><code>hud</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>hud_channel</code></td><td><code>11</code></td><td></td></tr>
+<tr><td><code>hud_x</code></td><td><code>0.01</code></td><td></td></tr>
+<tr><td><code>hud_y</code></td><td><code>0.11</code></td><td></td></tr>
+<tr><td><code>levelup_sound</code></td><td><code>gunxp/levelup</code></td><td data-i18n="mods.gx4">файл sound/gunxp/levelup.wav</td></tr>
+<tr><td><code>item_hp</code></td><td><code>150</code></td><td></td></tr>
+<tr><td><code>hp_value</code></td><td><code>50</code></td><td></td></tr>
+<tr><td><code>item_armor</code></td><td><code>100</code></td><td></td></tr>
+<tr><td><code>armor_value</code></td><td><code>100</code></td><td></td></tr>
+<tr><td><code>item_nades</code></td><td><code>200</code></td><td></td></tr>
+<tr><td><code>item_vampire</code></td><td><code>400</code></td><td></td></tr>
+<tr><td><code>vampire_value</code></td><td><code>15</code></td><td></td></tr>
+<tr><td><code>item_regen</code></td><td><code>500</code></td><td></td></tr>
+<tr><td><code>regen_value</code></td><td><code>2</code></td><td></td></tr>
+<tr><td><code>item_damage</code></td><td><code>800</code></td><td></td></tr>
+<tr><td><code>damage_value</code></td><td><code>15</code></td><td></td></tr>
+<tr><td><code>item_protect</code></td><td><code>700</code></td><td></td></tr>
+<tr><td><code>protect_value</code></td><td><code>15</code></td><td></td></tr>
+<tr><td><code>item_noflash</code></td><td><code>250</code></td><td></td></tr>
+<tr><td><code>item_xp</code></td><td><code>600</code></td><td></td></tr>
+<tr><td><code>xp_value</code></td><td><code>5</code></td><td></td></tr>
+</table></div></details>
+
+<details><summary><b>gunmenu</b> <span></span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>multi_pick</code></td><td><code>0</code></td><td data-i18n="mods.gm1">1 = оружие можно менять сколько угодно, 0 = один раз за раунд</td></tr>
+<tr><td><code>menu_seconds</code></td><td><code>15</code></td><td data-i18n="mods.gm2">через сколько секунд меню закроется само, 0 = никогда</td></tr>
+<tr><td><code>give_he</code></td><td><code>0</code></td><td data-i18n="mods.gm3">1 = выдавать осколочную гранату</td></tr>
+<tr><td><code>give_flash</code></td><td><code>0</code></td><td data-i18n="mods.gm4">1 = выдавать световую гранату</td></tr>
+<tr><td><code>give_smoke</code></td><td><code>0</code></td><td data-i18n="mods.gm5">1 = выдавать дымовую гранату</td></tr>
+</table></div></details>
+
+<details><summary><b>trails</b> <span></span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>life</code></td><td><code>2.5</code></td><td></td></tr>
+<tr><td><code>step</code></td><td><code>0.15</code></td><td></td></tr>
+</table></div></details>
+
+<details><summary><b>mapvote</b> <span></span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>maplist</code></td><td><code>mapcycle.txt</code></td><td data-i18n="mods.mv1">ЕДИНСТВЕННЫЙ список карт: файл на сервере, по карте на строке (без .bsp), # - комментарий. Нет файла = все .bsp из папки карт</td></tr>
+<tr><td><code>vote_before</code></td><td><code>60</code></td><td data-i18n="mods.mv2">за сколько секунд до конца времени карты начать голосование (0 = выключить)</td></tr>
+<tr><td><code>vote_seconds</code></td><td><code>20</code></td><td data-i18n="mods.mv3">длительность голосования</td></tr>
+<tr><td><code>choices</code></td><td><code>5</code></td><td data-i18n="mods.mv4">карт в меню (1..8), текущая не предлагается</td></tr>
+<tr><td><code>allow_stay</code></td><td><code>1</code></td><td data-i18n="mods.mv5">1 = в меню есть "остаться на этой карте"</td></tr>
+<tr><td><code>rtv</code></td><td><code>1</code></td><td data-i18n="mods.mv6">0 = выключить команду rtv</td></tr>
+<tr><td><code>rtv_percent</code></td><td><code>60</code></td><td data-i18n="mods.mv7">процент игроков, которым надо написать rtv</td></tr>
+</table></div></details>
+
+<details><summary><b>winwar</b> <span></span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>winwar_visual_preset</code></td><td><code>1</code></td><td data-i18n="mods.ww1">1 = зимой (по датам ниже) шапки и снежки, без изменения правил</td></tr>
+<tr><td><code>winwar_active</code></td><td><code>0</code></td><td data-i18n="mods.ww2">1 = режим винвар в любое время года (выключите gunmenu, gunxp, zombiemod, deathmatch)</td></tr>
+<tr><td><code>winwar_rounds</code></td><td><code>1</code></td><td data-i18n="mods.ww3">1 = раунды, 0 = дезматч</td></tr>
+<tr><td><code>winwar_he_explode</code></td><td><code>1</code></td><td data-i18n="mods.ww4">1 = снежок ещё и взрывается, 0 = только прямое попадание</td></tr>
+<tr><td><code>winwar_respawn_delay</code></td><td><code>3</code></td><td data-i18n="mods.ww5">секунды, только дезматч</td></tr>
+<tr><td><code>winwar_startmonth</code></td><td><code>12</code></td><td data-i18n="mods.ww6">начало сезона: месяц и день</td></tr>
+<tr><td><code>winwar_startday</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>winwar_endmonth</code></td><td><code>2</code></td><td data-i18n="mods.ww7">конец сезона (включительно); конец раньше начала = переход через Новый год</td></tr>
+<tr><td><code>winwar_endday</code></td><td><code>28</code></td><td></td></tr>
+<tr><td><code>force</code></td><td><code>0</code></td><td data-i18n="mods.ww8">1 = для visual_preset зима независимо от даты (для проверки)</td></tr>
+<tr><td><code>hat</code></td><td><code>winwar/santa_cap</code></td><td data-i18n="mods.ww9">models/&lt;hat&gt;t.mdl (T) и &lt;hat&gt;ct.mdl (CT) на сайте</td></tr>
+<tr><td><code>he_model</code></td><td><code>winwar/w_snowball</code></td><td data-i18n="mods.ww10">модель летящей HE (пусто = обычная)</td></tr>
+<tr><td><code>he_touch</code></td><td><code>0</code></td><td data-i18n="mods.ww11">только visual_preset: 1 = HE взрывается при касании игрока</td></tr>
+<tr><td><code>hat_fix1</code></td><td><code>—</code></td><td></td></tr>
+</table></div></details>
+
+<details><summary><b>scorehud</b> <span></span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>x</code></td><td><code>-1</code></td><td data-i18n="mods.sh1">позиция 0..1 экрана, -1 = по центру</td></tr>
+<tr><td><code>y</code></td><td><code>0.90</code></td><td></td></tr>
+<tr><td><code>size</code></td><td><code>0.85</code></td><td></td></tr>
+<tr><td><code>channel</code></td><td><code>15</code></td><td data-i18n="mods.sh2">канал HUD-сообщения (0..15)</td></tr>
+<tr><td><code>labels</code></td><td><code>ru</code></td><td data-i18n="mods.sh3">ru = "фраги / смерти", en = "frags / deaths"</td></tr>
+<tr><td><code>colors</code></td><td><code>1</code></td><td data-i18n="mods.sh4">1 = счёт команд в цветах команд</td></tr>
+<tr><td><code>spectators</code></td><td><code>1</code></td><td data-i18n="mods.sh5">1 = наблюдатели тоже видят счёт команд</td></tr>
+</table></div></details>
+
+<details><summary><b>zombiemod</b> <span data-i18n="mods.zm.s">после gunmenu; с deathmatch одновременно не включать</span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>zmod_time_to_infect</code></td><td><code>10</code></td><td></td></tr>
+<tr><td><code>zmod_health_zombie</code></td><td><code>4200</code></td><td></td></tr>
+<tr><td><code>zmod_respawn_zm_after_death</code></td><td><code>0</code></td><td></td></tr>
+<tr><td><code>zmod_frags_f_human</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>zmod_frags_f_zombie</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>zmod_frags_f_zombie_knife</code></td><td><code>5</code></td><td></td></tr>
+<tr><td><code>zmod_ammo</code></td><td><code>2</code></td><td></td></tr>
+<tr><td><code>zmod_knockback</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>zmod_knockback_power</code></td><td><code>1</code></td><td data-i18n="mods.zm1">общий множитель кнокбека: 2 = вдвое сильнее</td></tr>
+<tr><td><code>zmod_knockback_max</code></td><td><code>600</code></td><td data-i18n="mods.zm2">предел скорости от пуль</td></tr>
+<tr><td><code>zmod_kb_usp</code></td><td><code>3.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_deagle</code></td><td><code>3.8</code></td><td></td></tr>
+<tr><td><code>zmod_kb_ak47</code></td><td><code>4.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_m4a1</code></td><td><code>4.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_awp</code></td><td><code>12.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_glock18</code></td><td><code>3.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_p228</code></td><td><code>3.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_fiveseven</code></td><td><code>3.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_elite</code></td><td><code>3.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_m3</code></td><td><code>9.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_xm1014</code></td><td><code>9.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_mac10</code></td><td><code>3.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_tmp</code></td><td><code>3.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_mp5</code></td><td><code>3.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_ump45</code></td><td><code>3.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_p90</code></td><td><code>3.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_galil</code></td><td><code>4.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_famas</code></td><td><code>4.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_aug</code></td><td><code>4.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_sg552</code></td><td><code>4.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_scout</code></td><td><code>4.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_sg550</code></td><td><code>4.5</code></td><td></td></tr>
+<tr><td><code>zmod_kb_g3sg1</code></td><td><code>4.0</code></td><td></td></tr>
+<tr><td><code>zmod_kb_m249</code></td><td><code>4.0</code></td><td></td></tr>
+<tr><td><code>zmod_pick_hud_seconds</code></td><td><code>10</code></td><td data-i18n="mods.zm3">ZOMBIE / HUMAN за столько секунд до заражения</td></tr>
+<tr><td><code>zmod_pick_hud_y</code></td><td><code>0.82</code></td><td data-i18n="mods.zm4">высота надписи (часы раунда внизу экрана)</td></tr>
+<tr><td><code>zmod_knockback_duck</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>zmod_knockback_dist</code></td><td><code>280</code></td><td></td></tr>
+<tr><td><code>zmod_first_zombie_no_knockback</code></td><td><code>1</code></td><td></td></tr>
+<tr><td><code>zmod_model</code></td><td><code>zombie2</code></td><td data-i18n="mods.zm5">models/zombie2.mdl (клиент и сервер)</td></tr>
+<tr><td><code>zmod_knife</code></td><td><code>v_knife_zombie</code></td><td data-i18n="mods.zm6">models/v_knife_zombie.mdl (клиент)</td></tr>
+<tr><td><code>zmod_voice</code></td><td><code>zombie</code></td><td data-i18n="mods.zm7">sound/zombie/death1..3.wav (клиент)</td></tr>
+<tr><td><code>zmod_sound_scream</code></td><td><code>zombie/scream1,zombie/scream2,zombie/scream3</code></td><td></td></tr>
+<tr><td><code>zmod_huddamage</code></td><td><code>0</code></td><td></td></tr>
+<tr><td><code>zmod_stack</code></td><td><code>0</code></td><td></td></tr>
+<tr><td><code>zmod_stack_power</code></td><td><code>150</code></td><td></td></tr>
+<tr><td><code>zmod_stack_up</code></td><td><code>100</code></td><td></td></tr>
+<tr><td><code>zmod_stack_max</code></td><td><code>1200</code></td><td></td></tr>
+<tr><td><code>zmod_knife_bonus</code></td><td><code>50</code></td><td data-i18n="mods.zm8">+урон ножа по зомби, если он меньше zmod_knife_crit_from</td></tr>
+<tr><td><code>zmod_knife_crit_from</code></td><td><code>190</code></td><td></td></tr>
+<tr><td><code>zmod_knife_crit</code></td><td><code>720</code></td><td data-i18n="mods.zm9">урон вместо этого от zmod_knife_crit_from и выше</td></tr>
+<tr><td><code>zmod_health_infect</code></td><td><code>500</code></td><td data-i18n="mods.zm10">+HP за заражение</td></tr>
+<tr><td><code>zmod_kill_he</code></td><td><code>1</code></td><td data-i18n="mods.zm11">+ гранаты за убийство зомби</td></tr>
+<tr><td><code>zmod_kill_flash</code></td><td><code>0</code></td><td></td></tr>
+<tr><td><code>zmod_kill_smoke</code></td><td><code>0</code></td><td></td></tr>
+<tr><td><code>zmod_he_damage_ct</code></td><td><code>1</code></td><td></td></tr>
+</table></div></details>
+
+<details><summary><b>masterserver</b> <span></span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>master</code></td><td><code>—</code></td><td></td></tr>
+<tr><td><code>url</code></td><td><code>—</code></td><td></td></tr>
+<tr><td><code>hostname</code></td><td><code>AnotherStrike</code></td><td></td></tr>
+<tr><td><code>mode</code></td><td><code>auto</code></td><td></td></tr>
+<tr><td><code>key</code></td><td><code>—</code></td><td></td></tr>
+<tr><td><code>interval</code></td><td><code>30</code></td><td></td></tr>
+</table></div></details>
+
+<details><summary><b>stats</b> <span></span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+</table></div></details>
+
+<details><summary><b>lamp</b> <span data-i18n="mods.lamp.s">свет: граната-лампа и команда firelight</span></summary><div class="w"><table>
+<tr><th data-i18n="mods.th1">Настройка</th><th data-i18n="mods.th2">По умолчанию</th><th data-i18n="mods.th3">Что делает</th></tr>
+<tr><td><code>enabled</code></td><td><code>0</code></td><td data-i18n="mods.en">1 = мод включён, 0 = выключен</td></tr>
+<tr><td><code>kind</code></td><td><code>2</code></td><td data-i18n="mods.la1">какая граната светит: 1 HE, 2 флешка, 3 дым</td></tr>
+<tr><td><code>seconds</code></td><td><code>30</code></td><td data-i18n="mods.la2">сколько горит</td></tr>
+<tr><td><code>radius</code></td><td><code>8</code></td><td data-i18n="mods.la3">метры</td></tr>
+<tr><td><code>intensity</code></td><td><code>2</code></td><td>0..8</td></tr>
+<tr><td><code>r</code></td><td><code>255</code></td><td></td></tr>
+<tr><td><code>g</code></td><td><code>220</code></td><td></td></tr>
+<tr><td><code>b</code></td><td><code>160</code></td><td></td></tr>
+<tr><td><code>fire_command</code></td><td><code>1</code></td><td data-i18n="mods.la4">консольная команда firelight</td></tr>
+</table></div></details>
+
+<h2 id="admin" data-i18n="admin.h2">Админка</h2>
+<p data-i18n="admin.p">Порядок на сервере: кто может войти, кого выгнать и как управлять удалённо.</p>
+<p data-i18n="admin.p2">Держите <code>[admin]</code> первой секцией в <code>mods.ini</code>, чтобы команды чата от игрока с мутом останавливались на нём.</p>
+<ul>
+<li data-i18n="admin.li1"><b>Закрытый сервер:</b> <code>closed = 1</code>. Хеши ключей входа лежат в <code>keys.txt</code>, по одному на строку с комментарием. Хеш показывает игровая консоль: <code>hash ключ</code>.</li>
+<li data-i18n="admin.li2"><b>Первый админ:</b> строка «пароль-или-хеш имя» в <code>admins.txt</code>. При загрузке мода она переносится в <code>server.db</code> и стирается из файла.</li>
+<li data-i18n="admin.li3"><b>Права:</b> <code>k</code> кик, <code>b</code> бан, <code>m</code> мут, <code>t</code> телепорт, <code>s</code> настройки сервера, <code>a</code> админы, <code>u</code> игроки, <code>*</code> все.</li>
+</ul>
+<div class="w"><table>
+<tr><th data-i18n="admin.th1">Команда</th><th data-i18n="admin.th2">Что делает</th></tr>
+<tr><td><code>who</code></td><td data-i18n="admin.a1">список игроков с номерами</td></tr>
+<tr><td><code>kick &lt;игрок&gt;</code></td><td data-i18n="admin.a2">выгнать</td></tr>
+<tr><td><code>ban &lt;игрок&gt; [число]</code></td><td data-i18n="admin.a3">забанить; число задаёт срок</td></tr>
+<tr><td><code>unban &lt;ник&gt;</code></td><td data-i18n="admin.a4">разбанить по нику на момент бана</td></tr>
+<tr><td><code>mute / unmute &lt;игрок&gt;</code></td><td data-i18n="admin.a5">запретить или вернуть чат</td></tr>
+<tr><td><code>tp, goto</code></td><td data-i18n="admin.a6">телепортация</td></tr>
+<tr><td><code>closed</code></td><td data-i18n="admin.a7">закрыть или открыть сервер до перезапуска</td></tr>
+<tr><td><code>hitboxes 0|1</code></td><td data-i18n="admin.a8">кому доступен просмотр хитбоксов (H)</td></tr>
+<tr><td><code>admin_add &lt;имя&gt; &lt;пароль|хеш&gt; &lt;права&gt;</code></td><td data-i18n="admin.a9">добавить админа</td></tr>
+<tr><td><code>admin_flags &lt;имя&gt; &lt;права&gt;, admin_del &lt;имя&gt;, admin_list</code></td><td data-i18n="admin.a10">управление админами</td></tr>
+<tr><td><code>user_add | user_pass &lt;имя&gt; &lt;пароль|хеш&gt;</code></td><td data-i18n="admin.a11">добавить игрока или сменить пароль</td></tr>
+<tr><td><code>user_del | user_block | user_unblock &lt;имя&gt;, user_list</code></td><td data-i18n="admin.a12">управление игроками</td></tr>
+</table></div>
+<h3>RCON</h3>
+<p data-i18n="admin.rconp">Включается в <code>[admin]</code>: <code>rcon_port</code> (0 = выключен, клиент по умолчанию ждёт 27020), <code>rcon_password</code>, <code>rcon_bind</code> (по умолчанию 127.0.0.1, оставьте так и заходите по SSH).</p>
+<pre><code>RCON_PASSWORD=пароль python3 rcon.py --port 27020 who</code></pre>
+
+<h2 id="funcs" data-i18n="funcs.h2">Функции</h2>
+<p data-i18n="funcs.p">Справочник для тех, кто пишет моды. Ищите по группам.</p>
+<p data-i18n="funcs.p2"><code>slot</code>, <code>victim</code>, <code>killer</code> это номера игроков. <code>pos</code> это точка на карте.</p>
+<h3 data-i18n="funcs.g1">Игроки</h3>
+<div class="w"><table>
+<tr><th data-i18n="funcs.th1">Функция</th><th data-i18n="funcs.th2">Что делает</th><th data-i18n="funcs.th3">Пример</th></tr>
+<tr><td><code>game_respawn</code></td><td data-i18n="funcs.f1">возродить игрока (он должен быть в команде T или CT)</td><td><code>game_respawn(slot);</code></td></tr>
+<tr><td><code>game_damage</code></td><td data-i18n="funcs.f2">нанести урон; -1 = урон от мира</td><td><code>game_damage(slot, -1, 20);</code></td></tr>
+<tr><td><code>game_kill</code></td><td data-i18n="funcs.f3">убить сразу</td><td><code>game_kill(slot, -1);</code></td></tr>
+<tr><td><code>eng_pinfo</code></td><td data-i18n="funcs.f4">сообщить всем новое имя, команду или «жив/мёртв», если вы их поменяли</td><td><code>eng_pinfo(slot);</code></td></tr>
+<tr><td><code>eng_kick</code></td><td data-i18n="funcs.f5">выгнать с сервера</td><td><code>eng_kick(slot, "не шуми");</code></td></tr>
+<tr><td><code>eng_model</code></td><td data-i18n="funcs.f6">сменить модель, нож и голос ("" = обычные)</td><td><code>eng_model(slot, "zombie2", "v_knife_zombie", "zombie");</code></td></tr>
+<tr><td><code>eng_hat</code></td><td data-i18n="funcs.f7">надеть шапку ("" = снять)</td><td><code>eng_hat(slot, "winwar/santa_cap");</code></td></tr>
+<tr><td><code>eng_hat_fix</code></td><td data-i18n="funcs.f8">подправить положение шапки на модели</td><td><code>eng_hat_fix("default 0 0 0 1.0");</code></td></tr>
+<tr><td><code>eng_spawned</code></td><td data-i18n="funcs.f9">повернуть взгляд игрока после появления</td><td><code>eng_spawned(slot, 1.57f);</code></td></tr>
+<tr><td><code>eng_camera</code></td><td data-i18n="funcs.f10">показать игроку вид из камеры на время</td><td><code>eng_camera(slot, pos, 0, -0.5f, 3);</code></td></tr>
+<tr><td><code>eng_flash</code></td><td data-i18n="funcs.f11">ослепить на столько миллисекунд</td><td><code>eng_flash(slot, 2000);</code></td></tr>
+</table></div>
+<h3 data-i18n="funcs.g2">Оружие</h3>
+<div class="w"><table>
+<tr><th data-i18n="funcs.th1">Функция</th><th data-i18n="funcs.th2">Что делает</th><th data-i18n="funcs.th3">Пример</th></tr>
+<tr><td><code>game_loadout_set</code></td><td data-i18n="funcs.w1">разрешить только это оружие (нож разрешён всегда)</td><td><code>game_loadout_set(slot, 1u &lt;&lt; WPN_AK47);</code></td></tr>
+<tr><td><code>game_has_weapon</code></td><td data-i18n="funcs.w2">можно ли игроку это оружие (1 = да)</td><td><code>if (game_has_weapon(slot, WPN_AWP)) eng_log("есть AWP");</code></td></tr>
+<tr><td><code>game_give_weapon</code></td><td data-i18n="funcs.w3">выдать оружие с патронами; последняя 1 = сразу взять в руки</td><td><code>game_give_weapon(slot, WPN_AK47, 1);</code></td></tr>
+<tr><td><code>game_take_weapon</code></td><td data-i18n="funcs.w4">забрать оружие</td><td><code>game_take_weapon(slot, WPN_AWP);</code></td></tr>
+<tr><td><code>game_select_weapon</code></td><td data-i18n="funcs.w5">переключить на оружие</td><td><code>game_select_weapon(slot, WPN_KNIFE);</code></td></tr>
+<tr><td><code>game_set_no_pickup</code></td><td data-i18n="funcs.w6">запретить подбирать оружие до следующего появления</td><td><code>game_set_no_pickup(slot, 1);</code></td></tr>
+<tr><td><code>eng_weapon</code></td><td data-i18n="funcs.w7">обновить игроку патроны после изменения clip или reserve</td><td><code>eng_weapon(slot);</code></td></tr>
+</table></div>
+<h3 data-i18n="funcs.g3">Раунд, карта, настройки</h3>
+<div class="w"><table>
+<tr><th data-i18n="funcs.th1">Функция</th><th data-i18n="funcs.th2">Что делает</th><th data-i18n="funcs.th3">Пример</th></tr>
+<tr><td><code>game_round_start</code></td><td data-i18n="funcs.r1">начать новый раунд</td><td><code>game_round_start();</code></td></tr>
+<tr><td><code>game_round_end</code></td><td data-i18n="funcs.r2">закончить раунд; 0 = ничья</td><td><code>game_round_end(TEAM_CT);</code></td></tr>
+<tr><td><code>game_timer_set</code></td><td data-i18n="funcs.r3">показать часы раунда на столько секунд (0 = спрятать)</td><td><code>game_timer_set(90);</code></td></tr>
+<tr><td><code>game_time_left</code></td><td data-i18n="funcs.r4">сколько секунд осталось в раунде</td><td><code>int s = game_time_left();</code></td></tr>
+<tr><td><code>game_map_time_left</code></td><td data-i18n="funcs.r5">сколько секунд осталось карте (-1 = без ограничения)</td><td><code>int s = game_map_time_left();</code></td></tr>
+<tr><td><code>game_map_exists</code></td><td data-i18n="funcs.r6">есть ли такая карта (1 = да)</td><td><code>if (game_map_exists("de_dust2")) eng_log("есть");</code></td></tr>
+<tr><td><code>game_change_map</code></td><td data-i18n="funcs.r7">сменить карту</td><td><code>game_change_map("de_dust2");</code></td></tr>
+<tr><td><code>game_map_data</code></td><td data-i18n="funcs.r8">содержимое файла текущей карты и его размер</td><td><code>long n; const uint8_t *d = game_map_data(&amp;n);</code></td></tr>
+<tr><td><code>game_set_var</code></td><td data-i18n="funcs.r9">изменить настройку сервера</td><td><code>game_set_var("gv_gravity=600");</code></td></tr>
+<tr><td><code>game_set_mod</code></td><td data-i18n="funcs.r10">выбрать вкомпилированный мод (0 = такого нет)</td><td><code>game_set_mod("classic");</code></td></tr>
+<tr><td><code>eng_time</code></td><td data-i18n="funcs.r11">время сервера в секундах, для таймеров</td><td><code>double t = eng_time() + 5;</code></td></tr>
+<tr><td><code>eng_log</code></td><td data-i18n="funcs.r12">написать в окно сервера</td><td><code>eng_log("игроков: %d", n);</code></td></tr>
+</table></div>
+<h3 data-i18n="funcs.g4">Сообщения и меню</h3>
+<div class="w"><table>
+<tr><th data-i18n="funcs.th1">Функция</th><th data-i18n="funcs.th2">Что делает</th><th data-i18n="funcs.th3">Пример</th></tr>
+<tr><td><code>eng_chat</code></td><td data-i18n="funcs.m1">сообщение в чат; первое -1 = всем, второе -1 = от сервера</td><td><code>eng_chat(-1, -1, "Привет");</code></td></tr>
+<tr><td><code>eng_chat_team</code></td><td data-i18n="funcs.m2">сообщение одной команде</td><td><code>eng_chat_team(TEAM_T, "Атакуем");</code></td></tr>
+<tr><td><code>eng_chat_team_say</code></td><td data-i18n="funcs.m3">сообщение команде от имени игрока</td><td><code>eng_chat_team_say(TEAM_T, slot, "за мной");</code></td></tr>
+<tr><td><code>eng_console</code></td><td data-i18n="funcs.m4">строка в консоль игрока (~)</td><td><code>eng_console(slot, "готово");</code></td></tr>
+<tr><td><code>hud_params</code></td><td data-i18n="funcs.m5">взять настройки надписи по умолчанию</td><td><code>HudParams p = hud_params();</code></td></tr>
+<tr><td><code>eng_hudtext</code></td><td data-i18n="funcs.m6">надпись на экране (-1 = всем)</td><td><code>eng_hudtext(-1, HUD_MSG, &amp;p, "Старт!");</code></td></tr>
+<tr><td><code>eng_hudtext_team</code></td><td data-i18n="funcs.m7">надпись на экране одной команде</td><td><code>eng_hudtext_team(TEAM_CT, HUD_DHUD, &amp;p, "Защищайтесь");</code></td></tr>
+<tr><td><code>eng_hud_clear</code></td><td data-i18n="funcs.m8">убрать надписи (-1 = все каналы)</td><td><code>eng_hud_clear(-1, HUD_MSG, -1);</code></td></tr>
+<tr><td><code>eng_menu</code></td><td data-i18n="funcs.m9">меню; второе число = какие клавиши работают (3 = клавиши 1 и 2), третье = секунды</td><td><code>eng_menu(slot, 3, 10, "1. Да\n2. Нет");</code></td></tr>
+<tr><td><code>eng_menu_team</code></td><td data-i18n="funcs.m10">меню всей команде</td><td><code>eng_menu_team(TEAM_T, 3, 10, "1. Да\n2. Нет");</code></td></tr>
+<tr><td><code>eng_menu_close</code></td><td data-i18n="funcs.m11">закрыть меню</td><td><code>eng_menu_close(slot);</code></td></tr>
+<tr><td><code>game_menu_open</code></td><td data-i18n="funcs.m12">открыто ли у игрока меню (1 = да)</td><td><code>if (!game_menu_open(slot)) eng_menu(slot, 1, 5, "1. Ок");</code></td></tr>
+<tr><td><code>eng_killfeed</code></td><td data-i18n="funcs.m13">строка «кто кого убил» справа вверху</td><td><code>eng_killfeed(killer, victim, "d_ak47", 1);</code></td></tr>
+<tr><td><code>game_team_color</code></td><td data-i18n="funcs.m14">цвет команды текстом RRGGBB</td><td><code>const char *c = game_team_color(TEAM_T);</code></td></tr>
+</table></div>
+<h3 data-i18n="funcs.g5">Звук, картинка, эффекты</h3>
+<div class="w"><table>
+<tr><th data-i18n="funcs.th1">Функция</th><th data-i18n="funcs.th2">Что делает</th><th data-i18n="funcs.th3">Пример</th></tr>
+<tr><td><code>eng_sound</code></td><td data-i18n="funcs.e1">проиграть sound/….wav (-1 = всем)</td><td><code>eng_sound(-1, "mymod/boom");</code></td></tr>
+<tr><td><code>eng_knife</code></td><td data-i18n="funcs.e2">звук ножа для всех: 0 мимо, 1 по игроку, 2 по стене</td><td><code>eng_knife(slot, 1, 1);</code></td></tr>
+<tr><td><code>eng_reload</code></td><td data-i18n="funcs.e3">показать другим перезарядку</td><td><code>eng_reload(slot);</code></td></tr>
+<tr><td><code>eng_attack</code></td><td data-i18n="funcs.e4">показать другим взмах: 1 ЛКМ, 2 ПКМ</td><td><code>eng_attack(slot, 1);</code></td></tr>
+<tr><td><code>eng_viewanim</code></td><td data-i18n="funcs.e5">проиграть анимацию оружия в руках игрока</td><td><code>eng_viewanim(slot, "draw");</code></td></tr>
+<tr><td><code>eng_sky</code></td><td data-i18n="funcs.e6">сменить небо и свет</td><td><code>eng_sky("night light=0.50");</code></td></tr>
+<tr><td><code>eng_decal</code></td><td data-i18n="funcs.e7">след на стене</td><td><code>eng_decal(pos, normal);</code></td></tr>
+<tr><td><code>eng_impact</code></td><td data-i18n="funcs.e8">искры от пули</td><td><code>eng_impact(pos, normal);</code></td></tr>
+<tr><td><code>eng_decals_clear</code></td><td data-i18n="funcs.e9">убрать все следы</td><td><code>eng_decals_clear();</code></td></tr>
+<tr><td><code>eng_model_replace</code></td><td data-i18n="funcs.e10">показывать одну модель вместо другой</td><td><code>eng_model_replace(-1, "v_knife", "xmas/v_candy");</code></td></tr>
+<tr><td><code>eng_model_replace_clear</code></td><td data-i18n="funcs.e11">отменить все замены этого мода</td><td><code>eng_model_replace_clear();</code></td></tr>
+<tr><td><code>eng_trail_style</code></td><td data-i18n="funcs.e12">задать вид следа гранаты (номер 1..15)</td><td><code>TrailStyle s = {.life=1, .width_head=0.05f, .head={255,0,0,255}, .step=0.15f}; eng_trail_style(1, &amp;s);</code></td></tr>
+<tr><td><code>eng_trail_grenade</code></td><td data-i18n="funcs.e13">назначить след виду гранаты: 1 HE, 2 флешка, 3 дым</td><td><code>eng_trail_grenade(1, 1);</code></td></tr>
+<tr><td><code>eng_trail_reset</code></td><td data-i18n="funcs.e14">удалить все следы гранат</td><td><code>eng_trail_reset();</code></td></tr>
+<tr><td><code>light_params</code></td><td data-i18n="funcs.e15">взять настройки лампы по умолчанию</td><td><code>LightParams l = light_params();</code></td></tr>
+<tr><td><code>eng_light</code></td><td data-i18n="funcs.e16">зажечь свет, вернёт его номер (0 = нет места)</td><td><code>int id = eng_light(pos, &amp;l);</code></td></tr>
+<tr><td><code>eng_light_set</code></td><td data-i18n="funcs.e17">передвинуть или изменить свет</td><td><code>eng_light_set(id, pos, &amp;l);</code></td></tr>
+<tr><td><code>eng_light_remove</code></td><td data-i18n="funcs.e18">убрать свет</td><td><code>eng_light_remove(id);</code></td></tr>
+<tr><td><code>eng_light_clear</code></td><td data-i18n="funcs.e19">убрать весь свет этого мода</td><td><code>eng_light_clear();</code></td></tr>
+</table></div>
+<h3 data-i18n="funcs.g6">Настройки мода и база данных</h3>
+<div class="w"><table>
+<tr><th data-i18n="funcs.th1">Функция</th><th data-i18n="funcs.th2">Что делает</th><th data-i18n="funcs.th3">Пример</th></tr>
+<tr><td><code>mod_cfg</code></td><td data-i18n="funcs.d1">прочитать строку из mods.ini</td><td><code>const char *t = mod_cfg(&amp;mymod, "title", "Привет");</code></td></tr>
+<tr><td><code>mod_cfg_int</code></td><td data-i18n="funcs.d2">прочитать целое число</td><td><code>int hp = mod_cfg_int(&amp;mymod, "spawn_hp", 50);</code></td></tr>
+<tr><td><code>mod_cfg_float</code></td><td data-i18n="funcs.d3">прочитать дробное число</td><td><code>float k = mod_cfg_float(&amp;mymod, "damage_mul", 2);</code></td></tr>
+<tr><td><code>db_exec</code></td><td data-i18n="funcs.d4">выполнить SQL сразу; только для создания таблиц при загрузке</td><td><code>db_exec("CREATE TABLE IF NOT EXISTS pts(name TEXT, n INT)");</code></td></tr>
+<tr><td><code>db_write</code></td><td data-i18n="funcs.d5">записать в базу без задержки игры; текст только через %Q</td><td><code>db_write("INSERT INTO pts VALUES(%Q, %d)", players[slot].name, 1);</code></td></tr>
+<tr><td><code>db_query</code></td><td data-i18n="funcs.d6">прочитать из базы; row это ваша функция, получающая строки</td><td><code>db_query(row, NULL, "SELECT n FROM pts WHERE name=%Q LIMIT 1", players[slot].name);</code></td></tr>
+</table></div>
+<h3 data-i18n="funcs.g7">Служебные</h3>
+<p data-i18n="funcs.svc">Их вызывает сам сервер, в модах они не нужны: <code>eng_break</code>, <code>eng_nade</code>, <code>eng_drop</code>, <code>game_drop_info</code>, <code>eng_hurt</code>, <code>eng_killed</code>, <code>eng_map_changed</code>, <code>eng_dbg_shot</code>, <code>eng_trail_for</code>, <code>eng_trail_nade</code>, <code>eng_model_replace_remove_owner</code>, <code>eng_light_remove_owner</code>, <code>eng_light_reset</code>, <code>mods_cur_id</code>, <code>db_open</code>, <code>db_close</code>.</p>
+
+<h2 id="content" data-i18n="content.h2">Карты, боты, помощь</h2>
+<h3 data-i18n="content.maps">Карты</h3>
+<p data-i18n="content.mapsp">Положите <code>имя.bsp</code> в папку <code>maps</code> рядом с сервером и добавьте имя в <code>mapcycle.txt</code>, по одной карте в строке. Игроки скачают карту сами.</p>
+<h3 data-i18n="content.models">Модели и звуки</h3>
+<p data-i18n="content.modelsp">Куда их класть, описано в разделе <a href="#hosting">Файлы на сайте</a>. Модель игрока нужна и серверу (папка <code>models</code>), по ней считаются попадания.</p>
+<h3 data-i18n="content.bots">Боты</h3>
+<p data-i18n="content.botsp">Пусто на сервере? Запустите ботов:</p>
+<pre><code>cbots.exe 8 --maps maps</code></pre>
+<p data-i18n="content.botsp2">Все параметры описаны в <a href="cbots_docs.html">руководстве по ботам</a>.</p>
+<h3 data-i18n="content.help">Если что-то не работает</h3>
+<details><summary><b data-i18n="content.h1t">Игра не подключается к серверу</b></summary><p data-i18n="content.h1p">Проверьте, что сервер запущен, порт открыт, а для сайта на https настроен <code>/csws</code>.</p></details>
+<details><summary><b data-i18n="content.h2t">Пишет «нужен клиент с шифрованием»</b></summary><p data-i18n="content.h2p">Обновите страницу.</p></details>
+<details><summary><b data-i18n="content.h3t">Мод не включается</b></summary><p data-i18n="content.h3p">Проверьте <code>enabled = 1</code>, что мод собран (<code>make mods</code>), и прочитайте лог сервера.</p></details>
+<details><summary><b data-i18n="content.h4t">Нет модели или звука</b></summary><p data-i18n="content.h4p">Откройте консоль браузера (F12) и найдите строки <code>[assets]</code> или <code>[sound]</code>.</p></details>
+<details><summary><b data-i18n="content.h5t">Настройка не применилась</b></summary><p data-i18n="content.h5p"><code>server.ini</code> читается только при запуске. Перезапустите сервер.</p></details>
+
+<h2 id="dev" data-i18n="dev.h2">Моды</h2>
+<h3 data-i18n="dev.what">Что такое мод</h3>
+<p data-i18n="dev.whatp">Мод это дополнительная программа для сервера. Она меняет правила игры, а сам сервер вы не трогаете.
+У каждого мода своя папка: <code>mods/имя/</code>. Настройки всех модов лежат в одном файле <code>mods.ini</code>.</p>
+<h3 data-i18n="dev.how">Как включить или выключить мод</h3>
+<ol>
+<li data-i18n="dev.how1">Откройте файл <code>mods.ini</code> обычным блокнотом.</li>
+<li data-i18n="dev.how2">Найдите название мода в квадратных скобках, например <code>[deathmatch]</code>.</li>
+<li data-i18n="dev.how3">Под ним напишите <code>enabled = 1</code> (включить) или <code>enabled = 0</code> (выключить).</li>
+<li data-i18n="dev.how4">Сохраните файл. Всё. Сервер сам заметит изменение, перезапускать его не нужно.</li>
+</ol>
+<h3 data-i18n="dev.more">Дополнительно</h3>
+<p data-i18n="dev.morep">Эти команды вводят в терминале. Если вам это не нужно, пропустите.</p>
+<p data-i18n="dev.reload"><strong>Заставить сервер перечитать все моды</strong> (только Linux). Вместо <code>12345</code> подставьте номер процесса сервера, его покажет команда <code>pidof anotherstrike</code>:</p>
+<pre><code>kill -USR1 12345</code></pre>
+<p data-i18n="dev.reload2">На Windows вместо этого нажмите в окне сервера Ctrl+Break.</p>
+<p data-i18n="dev.othercfg"><strong>Запустить сервер с другим файлом настроек модов:</strong></p>
+<pre><code>./anotherstrike -mods другой.ini</code></pre>
+<p data-i18n="dev.otherfile"><strong>Если файл мода лежит не в своей папке</strong>, допишите в <code>mods.ini</code> под названием мода строку с путём к нему:</p>
+<pre><code>file = путь/к/мод.so</code></pre>
+<h3 data-i18n="dev.write">Как написать свой мод</h3>
+<p data-i18n="dev.writep">Мод пишется на языке C. Нужно сделать две вещи:</p>
+<ol>
+<li data-i18n="dev.write1">Написать функции: что делать, когда что-то случилось.</li>
+<li data-i18n="dev.write2">Перечислить их в конце файла, чтобы сервер о них узнал.</li>
+</ol>
+<p data-i18n="dev.writep2">Такая функция называется «хук». Например, хук <code>PlayerKilled</code> сервер вызывает, когда кого-то убили.</p>
+<h3 data-i18n="dev.build">Как собрать мод</h3>
+<p data-i18n="dev.buildp">Нужен компилятор. Ubuntu и Debian: <code>sudo apt install build-essential</code>. Windows: 64-битный MinGW-w64, его папка <code>bin</code> должна быть в PATH (рядом с сервером должен лежать <code>libanotherstrike.a</code>).
+Создайте папку <code>mods/mymod/</code>, положите в неё <code>mymod.c</code>, добавьте в <code>mods.ini</code> секцию <code>[mymod]</code> со строкой <code>enabled = 1</code>. Затем:</p>
+<pre><code>make mods                    # Linux
+1build_server.bat mods       # Windows</code></pre>
+<p data-i18n="dev.buildp2">Сервер можно не останавливать, он сам подхватит новый мод.</p>
+<h3 data-i18n="dev.simple">Самый простой мод</h3>
+<p data-i18n="dev.simplep">Он пишет в окно сервера имя погибшего:</p>
+<pre><code class="language-c">#include "mod.h"
+
+static void my_killed(int victim, int killer) {      // кого убили, кто убил
+    eng_log("%s died", players[victim].name);
+}
+
+static GameMod mymod = { .name = "mymod", .PlayerKilled = my_killed };
+MOD_REGISTER(mymod)      // без этой строки мод не заработает
+</code></pre>
+<h3 data-i18n="dev.hooks">Какие бывают события (хуки)</h3>
+<div class="w"><table>
+<thead><tr><th data-i18n="dev.th1">Когда это происходит</th><th data-i18n="dev.th2">Хук</th></tr></thead>
+<tbody>
+<tr><td data-i18n="dev.hk1">Мод включился / выключился</td><td><code>Load</code> / <code>Unload</code></td></tr>
+<tr><td data-i18n="dev.hk2">Загрузилась карта / вышло её время</td><td><code>MapStart</code> / <code>MapEnd</code></td></tr>
+<tr><td data-i18n="dev.hk3">Начался / закончился раунд</td><td><code>RoundStart</code> / <code>RoundEnd</code></td></tr>
+<tr><td data-i18n="dev.hk4">Игрок зашёл / вышел</td><td><code>PlayerJoin</code> / <code>PlayerLeave</code></td></tr>
+<tr><td data-i18n="dev.hk5">Игрок появился / погиб</td><td><code>PlayerSpawn</code> / <code>PlayerKilled</code></td></tr>
+<tr><td data-i18n="dev.hk6">Игрок меняет команду (можно запретить)</td><td><code>TeamChange</code></td></tr>
+<tr><td data-i18n="dev.hk7">Игроку наносят урон (можно изменить или отменить)</td><td><code>TakeDamage</code></td></tr>
+<tr><td data-i18n="dev.hk8">Игрок нажал цифру в меню</td><td><code>MenuSelect</code></td></tr>
+<tr><td data-i18n="dev.hk9">Игрок ввёл команду или написал в чат</td><td><code>ClientCommand</code></td></tr>
+<tr><td data-i18n="dev.hk10">Игрока ещё только пускают на сервер</td><td><code>Connect</code></td></tr>
+<tr><td data-i18n="dev.hk11">Удар ножом</td><td><code>KnifeAttack</code>, <code>TeamKnife</code>, <code>TeamKnifeHit</code></td></tr>
+<tr><td data-i18n="dev.hk12">Гранату бросили / она сработала / ослепляет</td><td><code>NadeThrown</code> / <code>NadeExploded</code> / <code>Flash</code></td></tr>
+<tr><td data-i18n="dev.hk13">Постоянно, много раз в секунду</td><td><code>Tick</code></td></tr>
+<tr><td data-i18n="dev.hk14">То же, но правила раунда задаёт мод</td><td><code>RoundThink</code></td></tr>
+</tbody>
+</table></div>
+<h3 data-i18n="dev.able">Что мод умеет делать</h3>
+<div class="w"><table>
+<thead><tr><th data-i18n="dev.th3">Что нужно</th><th data-i18n="dev.th4">Команда</th></tr></thead>
+<tbody>
+<tr><td data-i18n="dev.ab1">Возродить игрока</td><td><code>game_respawn(slot);</code></td></tr>
+<tr><td data-i18n="dev.ab2">Нанести урон / убить</td><td><code>game_damage(victim, attacker, 20);</code> / <code>game_kill(victim, -1);</code></td></tr>
+<tr><td data-i18n="dev.ab3">Написать всем в чат</td><td><code>eng_chat(-1, -1, "Привет");</code></td></tr>
+<tr><td data-i18n="dev.ab4">Показать меню с двумя пунктами на 10 секунд</td><td><code>eng_menu(slot, 3, 10, "1. Да\n2. Нет");</code></td></tr>
+<tr><td data-i18n="dev.ab5">Выгнать игрока</td><td><code>eng_kick(slot, "причина");</code></td></tr>
+<tr><td data-i18n="dev.ab6">Сменить карту</td><td><code>game_change_map("de_dust2");</code></td></tr>
+<tr><td data-i18n="dev.ab7">Проиграть звук всем</td><td><code>eng_sound(-1, "mymod/boom");</code></td></tr>
+</tbody>
+</table></div>
+<p data-i18n="dev.slotp"><code>slot</code> это номер игрока. <code>-1</code> значит «все» или «сервер».</p>
+<h3 data-i18n="dev.cfg">Настройки своего мода</h3>
+<p data-i18n="dev.cfgp">В <code>mods.ini</code> пишете:</p>
+<pre><code>[mymod]
+enabled = 1
+spawn_hp = 50</code></pre>
+<p data-i18n="dev.cfgp2">В коде читаете это число так (50 подставится, если строки в файле нет):</p>
+<pre><code>int hp = mod_cfg_int(&amp;mymod, "spawn_hp", 50);</code></pre>
+<h3 data-i18n="dev.errs">Частые ошибки</h3>
+<ul>
+<li data-i18n="dev.err1">Перед работой с игроком проверьте, что он на сервере: <code>players[slot].in_game</code>.</li>
+<li data-i18n="dev.err2">Ошибка в моде роняет весь сервер.</li>
+<li data-i18n="dev.err3">Если два мода сами управляют раундами, включайте только один из них.</li>
+<li data-i18n="dev.err4">Когда мод перезагружается, всё, что он запомнил в своих переменных, пропадает.</li>
+<li data-i18n="dev.err5">Оружие, выданное в <code>PlayerSpawn</code>, игра сразу перезапишет. Здоровье и броню там менять можно.</li>
+</ul>
+</main>
+</div>
+
+<script>
+/* ---------- Переводы ---------- */
+const I18N = {
+  ru: {}, // русский — исходный текст в разметке
+  en: {
+    "nav.about":"About",
+    "about.h2":"About the project",
+    "about.p1":"anotherstrike is a standalone multiplayer shooter in the spirit of Counter-Strike 1.6 that runs in the browser. Players install nothing: they open a link and join. It reads GoldSrc maps and models (<code>.bsp</code> v30, <code>.mdl</code> v10) but runs on its own code, not on Valve’s engine.",
+    "about.parts":"What it consists of",
+    "about.pt.h0":"Part",
+    "about.pt.h1":"What it does",
+    "about.pt.h2":"Written in",
+    "about.pt.r0c0":"Server",
+    "about.pt.r0c1":"game rules, physics, hit detection, mods, database",
+    "about.pt.r0c2":"C, SQLite",
+    "about.pt.r1c0":"Client",
+    "about.pt.r1c1":"graphics, movement prediction, HUD",
+    "about.pt.r1c2":"C → WebAssembly, WebGL2",
+    "about.pt.r2c0":"Web layer",
+    "about.pt.r2c1":"loading, menus, console, sound, touch controls",
+    "about.pt.r2c2":"JavaScript",
+    "about.pt.r3c0":"Bots",
+    "about.pt.r3c1":"a separate program that joins like ordinary players",
+    "about.pt.r3c2":"C",
+    "cmp.h2":"Comparison with the original CS 1.6",
+    "cmp.p":"This compares the base game without mods. Mods can add or change a lot.",
+    "cmp.tech":"Technology",
+    "cmp.t.h0":"Aspect",
+    "cmp.t.h1":"CS 1.6",
+    "cmp.t.h2":"anotherstrike",
+    "cmp.t.r0c0":"How to play",
+    "cmp.t.r0c1":"installed game",
+    "cmp.t.r0c2":"a link in the browser, with touch controls",
+    "cmp.t.r1c0":"Engine",
+    "cmp.t.r1c1":"GoldSrc",
+    "cmp.t.r1c2":"custom, C and WebGL2",
+    "cmp.t.r2c0":"Networking",
+    "cmp.t.r2c1":"UDP",
+    "cmp.t.r2c2":"WebSocket (ws / wss)",
+    "cmp.t.r3c0":"Players per server",
+    "cmp.t.r3c1":"up to 32",
+    "cmp.t.r3c2":"configurable, 200 by default; the real limit depends on hardware and network",
+    "cmp.t.r4c0":"Extensions",
+    "cmp.t.r4c1":"Metamod, AMX Mod X (Pawn)",
+    "cmp.t.r4c2":"mods in C with hot reload; AMXX plugins do not run",
+    "cmp.game":"Gameplay",
+    "cmp.g.h0":"Aspect",
+    "cmp.g.h1":"CS 1.6",
+    "cmp.g.h2":"anotherstrike",
+    "cmp.g.r0c0":"Round objectives",
+    "cmp.g.r0c1":"bomb, hostages",
+    "cmp.g.r0c2":"so far only eliminating the enemy; when time runs out CT wins",
+    "cmp.g.r1c0":"Buying weapons",
+    "cmp.g.r1c1":"with money in a buy zone",
+    "cmp.g.r1c2":"no economy; chosen in the gunmenu mod menu, or unlocked with XP in gunxp",
+    "cmp.g.r2c0":"Weapons",
+    "cmp.g.r2c1":"24 firearms, knife, 3 grenades, shield",
+    "cmp.g.r2c2":"the same 24 firearms, knife and 3 grenades; no shield",
+    "cmp.g.r3c0":"Recoil",
+    "cmp.g.r3c1":"original",
+    "cmp.g.r3c2":"ported from ReGameDLL_CS; AK-47 and M4A1 spread is off by default (gv_spread)",
+    "cmp.g.r4c0":"Armor",
+    "cmp.g.r4c1":"vest and helmet, protection depends on the weapon",
+    "cmp.g.r4c2":"simplified: absorbs 15% of damage from players, no helmet",
+    "cmp.g.r5c0":"Bunny hop",
+    "cmp.g.r5c1":"speed is capped, stamina applies",
+    "cmp.g.r5c2":"no cap or stamina by default (gv_bhopcap, gv_stamina)",
+    "cmp.g.r6c0":"Spectators and radar",
+    "cmp.g.r6c1":"both",
+    "cmp.g.r6c2":"spectators only, no radar",
+    "cmp.g.r7c0":"Extras",
+    "cmp.g.r7c1":"through plugins",
+    "cmp.g.r7c2":"ready mods: admin, deathmatch, zombie, map vote, statistics, weather",
+    "cmp.note":"This is an independent project and is not affiliated with Valve.",
+    "nav.compare":"CS comparison",
+    "server.onegun":"1 = at most one primary weapon and one pistol",
+    "server.secure":"encryption: 0 = off, 1 = optional, 2 = required",
+    "h1":"Your own server right in the browser",
+    "lead":"The complete anotherstrike guide: run it, tune it, and invent your own game rules.",
+    "nav.start":"Start","nav.install":"Running","nav.hosting":"Site files","nav.play":"For players",
+    "nav.server":"server.ini","nav.mods":"mods.ini","nav.admin":"Admin","nav.funcs":"Functions",
+    "nav.content":"Maps, bots, help","nav.dev":"Mods",
+
+    "start.h2":"Start","start.p":"In just a few minutes you'll have your own server to invite friends to. Only two steps.",
+    "start.s1b":"Run it","start.s1s":"Pick a map and a port.","start.s1a":"How to run",
+    "start.s2b":"Tune it","start.s2s":"Gravity, rounds, mods.","start.s2a":"Settings",
+
+    "install.h2":"Running","install.p":"The server is a ready-made program — you just start it. Open a terminal in the server folder.",
+    "install.after":"After <code>runserver.bat</code>, open <code>http://localhost:8000</code> in your browser.",
+    "install.tipb":"Tip.","install.tips":"If the client isn't in <code>..\\client\\project</code>, edit the <code>SITE</code> line in <code>runserver.bat</code>.",
+    "install.vps":"Running permanently on a VPS","install.vpsp":"To make the server start automatically and restart on crash, create <code>/etc/systemd/system/anotherstrike.service</code>:",
+    "install.domain":"Your own domain and HTTPS","install.domainp":"If the site is served over <code>https</code>, the game connects to <code>wss://your-domain/csws</code>. A Caddy example that obtains the certificate itself:",
+
+    "hosting.h2":"Site files","hosting.p":"The game runs in a browser, so all of its files live on the website. The total is about 66 MB. You don't have to keep everything in one big <code>engine.data</code>: models, sounds, sprites, sky and textures can be placed as separate files, and the client downloads each one as needed.",
+    "hosting.tree":"Website folder structure","hosting.wadsex":"Example <code>wads/wads.txt</code>:",
+    "hosting.what":"What the client fetches from where","hosting.th1":"Files","hosting.th2":"From where","hosting.th3":"When",
+    "hosting.r1a":"Models, sounds, sprites","hosting.r1b":"the models, sound, sprites folders","hosting.r1c":"when first needed",
+    "hosting.r2a":"Sky","hosting.r2c":"when a panorama is enabled",
+    "hosting.r3a":"Map textures","hosting.r3c":"when a map loads",
+    "hosting.r4a":"Maps .bsp","hosting.r4b":"from the game server — no need to put them on the website","hosting.r4c":"on join and map change",
+    "hosting.rules":"Rules",
+    "hosting.li1":"<b>Anything already inside <code>engine.data</code> is not downloaded from the website.</b> To make the first load smaller, those files should not be inside the package. If you replace a built-in file, give the new one a different name.",
+    "hosting.li2":"<code>decals.wad</code> (bullet marks) must be inside <code>engine.data</code>: the client does not download it separately.",
+    "hosting.li3":"Letter case in names must match. It's easiest to use lowercase everywhere (except <code>T</code> in texture files).",
+    "hosting.li4":"For a missing file the website must return a 404 error, not the main page.",
+    "hosting.li5":"Added a file: ask players to refresh the page.",
+    "hosting.where":"Where to host","hosting.wherep":"Any web server will do: Caddy, nginx, or ordinary static hosting. The folders must sit next to <code>index.html</code>. A Caddy example with compression:",
+    "hosting.console":"If a file fails to load, open the browser console (F12) and look for <code>[assets]</code>, <code>[sound]</code> or <code>[map]</code> lines.",
+
+    "play.h2":"For players","play.p":"What's worth showing to your players.",
+    "play.keys":"Keys","play.th1":"Key","play.th2":"Action",
+    "play.k1":"movement","play.k2":"weapon menu","play.k3":"scoreboard","play.k4":"third-person view",
+    "play.k5":"server menu","play.k6":"console","play.k7":"chat and team chat","play.k8":"drop weapon",
+    "play.k9":"previous weapon","play.k10":"hitboxes, if allowed",
+    "play.cmds":"Chat and console commands","play.th3":"Command","play.th4":"What it does",
+    "play.c1":"your rank and top players (stats mod)","play.c2":"vote to change the map (mapvote)",
+    "play.c3":"weapon menu","play.c4":"light a lamp (lamp)",
+    "play.params":"URL parameters","play.paramsp":"Append them to the site address. The first goes after <code>?</code>, the rest after <code>&amp;</code>.",
+    "play.th5":"Parameter","play.th6":"Values","play.th7":"If omitted","play.th8":"What it does",
+    "play.p1a":"address like <code>wss://site/csws</code> or <code>ws://IP:port</code>","play.p1b":"the same domain (/csws), and without https port 27015","play.p1c":"the server to connect to",
+    "play.p2a":"any nickname up to 31 characters","play.p2b":"the name from the menu or PlayerNNN","play.p2c":"your nickname",
+    "play.p3a":"master server address","play.p3b":"/master on the same domain, and without https port 8080","play.p3c":"where to get the server list",
+    "play.p4b":"enabled","play.p4c":"0 = don't show the welcome window",
+    "play.p5c":"0 = hide debug text",
+    "play.p6a":"just write <code>rec</code>","play.p6b":"off","play.p6c":"record actions for debugging",
+    "play.p7a":"number of points, at most 65536","play.p7b":"4096, 8192 or 16384 depending on device quality","play.p7c":"grenade trail limit",
+    "play.p8a":"a number greater than 0 and less than 20","play.p8b":"1, 2 on phones","play.p8c":"higher number = sparser trail points",
+    "play.p9a":"0 and above","play.p9b":"4, 8 or 16 depending on quality","play.p9c":"how many light sources are visible; 0 = off",
+    "play.p10a":"0 or 1","play.p10c":"0 = disable lightweight graphics",
+    "play.p11a":"1, 2 or 4 (0 = auto)","play.p11c":"shadow antialiasing",
+    "play.p12a":"0 or 1","play.p12c":"0 = a different antialiasing method if you have picture issues",
+    "play.p13a":"0 or 1","play.p13c":"0 = don't cache map shadows (for comparison)",
+
+    "server.p":"This is the main settings file. Open it in Notepad, change the number after <code>=</code>, save, and <b>restart the server</b>.",
+    "server.th1":"Setting","server.th2":"Default","server.th3":"What it does",
+    "server.r1":"server settings (applied after restart) seconds a mark lives, 0 = disable",
+    "server.r2":"maximum marks (no more than 1024)",
+    "server.r3":"gravity: lower number, higher jumps",
+    "server.r4":"round length in seconds",
+    "server.r5":"how many seconds one map lasts",
+    "server.r6":"1 = you can hurt teammates",
+    "server.r7":"1 = falling doesn't hurt",
+    "server.r8":"health on spawn",
+    "server.r9":"armor on spawn",
+    "server.r10":"seconds after death until the player respawns (where respawn is enabled)",
+    "server.r11":"1 = allow viewing hitboxes (H key)",
+    "server.r12":"1 = log every shot, for debugging. Normally 0",
+    "server.r13":"1 = hitboxes come from the player model, 0 = simple cylinders",
+    "server.conn":"Connections",
+    "server.c1":"seconds without a single packet (pong counts too) after which a dead connection is closed and the slot freed; 0 = never",
+    "server.c2":"seconds without a usercmd from a live connection before AFK kick (background tab, minimized); 0 = disabled",
+    "server.c3":"connections from one IP (behind Caddy, X-Forwarded-For is used); 0 = no limit. loopback (127.0.0.1) is not limited",
+    "server.chat":"Chat",
+    "server.ch1":"how many recent chat messages are visible on screen",
+    "server.ch2":"maximum player message length in characters (never more than 200)",
+    "server.ch3":"collisions: 0 = none, 1 = only between enemies, 2 = everyone is solid",
+    "server.ch4":"knife push on any player, units/s: away from the attacker / up (0 and 0 = disable)",
+    "server.ch5":"how much a knife hit lifts the target up",
+    "server.drop":"Dropped weapons (g - drop, q - previous weapon)",
+    "server.d1":"pickup: 0 = walk over the weapon, 1 = press E while aiming at it",
+    "server.d2":"how many seconds a weapon lies on the floor, 0 = until the end of the round",
+    "server.bhop":"Jumping and bunnyhop",
+    "server.b1":"1 = holding jump auto-repeats on landing, 0 = like CS: press each time",
+    "server.b2":"1 = like CS 1.6: a jump above speed 300 cuts it to 240, 0 = no speed limit",
+    "server.b3":"1 = stamina like CS 1.6: frequent jumps lower, slowdown after landing",
+    "server.surf":"Surf",
+    "server.s1":"air acceleration (CS: 10, on surf servers 100-150), integer",
+    "server.s2":"speed limit per axis, units/s (no more than 65535)",
+    "server.sky":"Sky and lighting (applied after restart)",
+    "server.sk1":"day, evening, night, cloudy, nightcloudy, color:203050 (custom color, no #), pano:space (sky/space.jpg image on the site)",
+    "server.sk2":"lighting brightness: 1 = normal, 0.3 = dark, 2 = brighter",
+    "server.sk3":"fog: 0 = none, 0.3 = light, 1 = thick",
+    "server.sk4":"shadows: 0 = off, 1 = as before, 2 = shadows from both sides of walls",
+    "server.sk5":"AK-47 and M4A1: 0 = bullets land on the crosshair (standing and walking), 1 = CS 1.6 spread",
+    "server.sk6":"smoke grenade: 0 = volumetric smoke (fast), 1 = sprite-based (old look), 2 = thick haze (figures sink into it)",
+    "server.sk7":"how many sprites in the cloud on PC (8..180), only for gv_smoke = 1. Fewer on phones",
+    "server.sk8":"thick haze color (only for gv_smoke = 2), RRGGBB without #: 969696 grey, 4a5a22 swamp",
+    "server.misc":"Miscellaneous",
+    "server.m1":"0 = no weapons lying on the map",
+    "server.m2":"seconds until a picked-up map weapon reappears, 0 = in the new round",
+    "server.m3":"respawn time of broken map objects, in seconds; 0 = default",
+    "server.m4":"1 = a grenade in a dead player's hand explodes",
+    "server.m5":"how many seconds until it explodes",
+    "server.sec":"Encryption and secrets",
+    "server.secp":"<code>gv_secure</code>: 0 disabled, 1 allows both plain and encrypted clients, 2 only encrypted. The <code>server.key</code> file is created on first launch, and its public part is written to <code>server_key.h</code>.",
+    "server.secp2":"Never share or publish <code>server.key</code>, <code>server.db*</code>, <code>keys.txt</code>, <code>admins.txt</code> or the master server key.",
+    "server.args":"Launch parameters","server.ath1":"Parameter","server.ath2":"Value","server.ath3":"Default",
+    "server.a1":"port","server.a2":"starting map (without .bsp)","server.a3":"max players, up to MAX_PLAYERS − 1",
+    "server.a4":"maps folder","server.a5":"player models folder","server.a6":"ticks per second, 10–128",
+    "server.a7":"snapshots per second; tick must be divisible by snap","server.a8":"site address, e.g. https://mysite.com",
+    "server.a9":"server settings file","server.a10":"mods file","server.a11":"database file, overrides db_file from [stats]",
+    "server.a12":"variable for this run only: -set gv_gravity=600","server.a13":"mod",
+
+    "mods.p":"Click a mod name to see its settings. Save the file and the server picks it up on its own. The tables show what applies when a line is absent. <code>—</code> means empty.",
+    "mods.th1":"Setting","mods.th2":"Default","mods.th3":"What it does",
+    "mods.en":"1 = mod enabled, 0 = disabled",
+    "mods.admin.s":"first in the list","mods.admin.closed":"1 = entry only with a key from keys.txt (or admin)","mods.admin.ban":"how many minutes a vote ban lasts",
+    "mods.w1":"in-game day length in seconds","mods.w2":"how often the weather is re-rolled","mods.w3":"chances: clear","mods.w4":"cloudy","mods.w5":"overcast","mods.w6":"smooth transition, seconds","mods.w7":"which hour to start at","mods.w8":"chance of fog when weather changes, %","mods.w9":"density of that fog, 0..1",
+    "mods.dm1":"0 = disabled","mods.dm2":"0 = turn off all mod sounds (sound/dm/*.wav files)","mods.dm3":"first kill of a streak","mods.dm4":"kill streaks (2, 3 and up to 255)","mods.dm5":"headshot kill","mods.dm6":"0 = world sound from the killer (quieter with distance), 1 = everyone hears the same","mods.dm7":"health per kill, 0 = disable","mods.dm8":"for a headshot kill (instead of hp_per_kill)","mods.dm9":"for a knife kill (instead of hp_per_kill)","mods.dm10":"kills don't raise health above this","mods.dm11":"leader caption: name, kills / deaths","mods.dm12":"«You are #N» caption","mods.dm13":"HUD channels 0..15 (15 is taken by scorehud, 14 by gunmenu)","mods.dm14":"from the left edge, 0..1 (-1 = centered)","mods.dm15":"from the top, 0..1",
+    "mods.gunxp.s":"instead of gunmenu, B = menu and shop",
+    "mods.gx1":"key = by browser key, name = by nickname","mods.gx2":"1 = purchases forever, 0 = until you leave the server","mods.gx3":"0 = weapons from the menu, 1 = weapons granted by level","mods.gx4":"file sound/gunxp/levelup.wav",
+    "mods.gm1":"1 = you can change weapons as often as you like, 0 = once per round","mods.gm2":"seconds until the menu closes itself, 0 = never","mods.gm3":"1 = give a HE grenade","mods.gm4":"1 = give a flashbang","mods.gm5":"1 = give a smoke grenade",
+    "mods.mv1":"THE ONLY map list: a server file, one map per line (no .bsp), # = comment. No file = all .bsp from the maps folder","mods.mv2":"how many seconds before the map time ends to start voting (0 = disable)","mods.mv3":"voting duration","mods.mv4":"maps in the menu (1..8), current map not offered","mods.mv5":"1 = the menu includes \"stay on this map\"","mods.mv6":"0 = disable the rtv command","mods.mv7":"percentage of players that must type rtv",
+    "mods.ww1":"1 = in winter (by the dates below) hats and snowballs, without rule changes","mods.ww2":"1 = winwar mode at any time of year (disable gunmenu, gunxp, zombiemod, deathmatch)","mods.ww3":"1 = rounds, 0 = deathmatch","mods.ww4":"1 = the snowball also explodes, 0 = direct hit only","mods.ww5":"seconds, deathmatch only","mods.ww6":"season start: month and day","mods.ww7":"season end (inclusive); end before start = wraps over New Year","mods.ww8":"1 = force winter for visual_preset regardless of date (for testing)","mods.ww9":"models/&lt;hat&gt;t.mdl (T) and &lt;hat&gt;ct.mdl (CT) on the site","mods.ww10":"flying HE model (empty = regular)","mods.ww11":"visual_preset only: 1 = HE explodes on touching a player",
+    "mods.sh1":"screen position 0..1, -1 = centered","mods.sh2":"HUD message channel (0..15)","mods.sh3":"ru = \"фраги / смерти\", en = \"frags / deaths\"","mods.sh4":"1 = team scores in team colors","mods.sh5":"1 = spectators also see team scores",
+    "mods.zm.s":"after gunmenu; don't enable together with deathmatch",
+    "mods.zm1":"global knockback multiplier: 2 = twice as strong","mods.zm2":"speed limit from bullets","mods.zm3":"ZOMBIE / HUMAN this many seconds before infection","mods.zm4":"caption height (round clock at the bottom of the screen)","mods.zm5":"models/zombie2.mdl (client and server)","mods.zm6":"models/v_knife_zombie.mdl (client)","mods.zm7":"sound/zombie/death1..3.wav (client)","mods.zm8":"+knife damage vs zombies if it's less than zmod_knife_crit_from","mods.zm9":"damage instead of this from zmod_knife_crit_from and above","mods.zm10":"+HP per infection","mods.zm11":"+ grenades per zombie kill",
+    "mods.lamp.s":"light: lamp grenade and the firelight command",
+    "mods.la1":"which grenade lights up: 1 HE, 2 flash, 3 smoke","mods.la2":"how long it burns","mods.la3":"meters","mods.la4":"the firelight console command",
+
+    "admin.h2":"Admin","admin.p":"Keeping order on the server: who may join, who to kick, and how to manage it remotely.",
+    "admin.p2":"Keep <code>[admin]</code> as the first section in <code>mods.ini</code> so that chat commands from a muted player stop there.",
+    "admin.li1":"<b>Closed server:</b> <code>closed = 1</code>. Entry key hashes live in <code>keys.txt</code>, one per line with a comment. The game console shows a hash: <code>hash key</code>.",
+    "admin.li2":"<b>First admin:</b> a line «password-or-hash name» in <code>admins.txt</code>. When the mod loads, it is moved into <code>server.db</code> and erased from the file.",
+    "admin.li3":"<b>Permissions:</b> <code>k</code> kick, <code>b</code> ban, <code>m</code> mute, <code>t</code> teleport, <code>s</code> server settings, <code>a</code> admins, <code>u</code> users, <code>*</code> all.",
+    "admin.th1":"Command","admin.th2":"What it does",
+    "admin.a1":"list of players with numbers","admin.a2":"kick","admin.a3":"ban; the number sets the duration","admin.a4":"unban by the nickname used at ban time","admin.a5":"block or restore chat","admin.a6":"teleportation","admin.a7":"close or open the server until restart","admin.a8":"who may view hitboxes (H)","admin.a9":"add an admin","admin.a10":"manage admins","admin.a11":"add a player or change a password","admin.a12":"manage players",
+    "admin.rconp":"Enabled in <code>[admin]</code>: <code>rcon_port</code> (0 = disabled, the client expects 27020 by default), <code>rcon_password</code>, <code>rcon_bind</code> (default 127.0.0.1 — keep it and connect over SSH).",
+
+    "funcs.h2":"Functions","funcs.p":"A reference for mod authors. Browse by group.",
+    "funcs.p2":"<code>slot</code>, <code>victim</code>, <code>killer</code> are player numbers. <code>pos</code> is a point on the map.",
+    "funcs.g1":"Players","funcs.th1":"Function","funcs.th2":"What it does","funcs.th3":"Example",
+    "funcs.f1":"respawn a player (must be on team T or CT)","funcs.f2":"deal damage; -1 = world damage","funcs.f3":"kill instantly","funcs.f4":"announce a new name, team or alive/dead state if you changed them","funcs.f5":"kick from the server","funcs.f6":"change model, knife and voice (\"\" = defaults)","funcs.f7":"put on a hat (\"\" = remove)","funcs.f8":"adjust hat position on the model","funcs.f9":"turn the player's view after spawn","funcs.f10":"show the player a camera view for a while","funcs.f11":"flash the player for that many milliseconds",
+    "funcs.g2":"Weapons","funcs.w1":"allow only this weapon (knife is always allowed)","funcs.w2":"whether the player may use this weapon (1 = yes)","funcs.w3":"give a weapon with ammo; the last 1 = draw it immediately","funcs.w4":"take away a weapon","funcs.w5":"switch to a weapon","funcs.w6":"forbid picking up weapons until the next spawn","funcs.w7":"refresh the player's ammo after changing clip or reserve",
+    "funcs.g3":"Round, map, settings","funcs.r1":"start a new round","funcs.r2":"end the round; 0 = draw","funcs.r3":"show the round clock for that many seconds (0 = hide)","funcs.r4":"how many seconds remain in the round","funcs.r5":"how many seconds remain on the map (-1 = no limit)","funcs.r6":"whether such a map exists (1 = yes)","funcs.r7":"change the map","funcs.r8":"contents of the current map file and its size","funcs.r9":"change a server setting","funcs.r10":"select a compiled-in mod (0 = no such mod)","funcs.r11":"server time in seconds, for timers","funcs.r12":"write to the server window",
+    "funcs.g4":"Messages and menus","funcs.m1":"chat message; first -1 = everyone, second -1 = from the server","funcs.m2":"message to one team","funcs.m3":"message to a team on behalf of a player","funcs.m4":"a line to the player's console (~)","funcs.m5":"get default caption settings","funcs.m6":"on-screen caption (-1 = everyone)","funcs.m7":"on-screen caption for one team","funcs.m8":"clear captions (-1 = all channels)","funcs.m9":"menu; second number = which keys work (3 = keys 1 and 2), third = seconds","funcs.m10":"menu for the whole team","funcs.m11":"close the menu","funcs.m12":"whether the player has a menu open (1 = yes)","funcs.m13":"«who killed whom» line at the top right","funcs.m14":"team color as an RRGGBB string",
+    "funcs.g5":"Sound, visuals, effects","funcs.e1":"play sound/….wav (-1 = everyone)","funcs.e2":"knife sound for everyone: 0 miss, 1 hit player, 2 hit wall","funcs.e3":"show reloading to others","funcs.e4":"show a swing to others: 1 LMB, 2 RMB","funcs.e5":"play a weapon animation in the player's hands","funcs.e6":"change sky and light","funcs.e7":"a mark on the wall","funcs.e8":"bullet sparks","funcs.e9":"remove all marks","funcs.e10":"show one model instead of another","funcs.e11":"cancel all replacements of this mod","funcs.e12":"set the grenade trail look (number 1..15)","funcs.e13":"assign a trail style to a grenade: 1 HE, 2 flash, 3 smoke","funcs.e14":"remove all grenade trails","funcs.e15":"get default lamp settings","funcs.e16":"light a light, returns its number (0 = no slots left)","funcs.e17":"move or change a light","funcs.e18":"remove a light","funcs.e19":"remove all lights of this mod",
+    "funcs.g6":"Mod settings and database","funcs.d1":"read a string from mods.ini","funcs.d2":"read an integer","funcs.d3":"read a float","funcs.d4":"run SQL immediately; only for creating tables on load","funcs.d5":"write to the database without stalling the game; text only via %Q","funcs.d6":"read from the database; row is your function that receives rows",
+    "funcs.g7":"Internal","funcs.svc":"These are called by the server itself and aren't needed in mods: <code>eng_break</code>, <code>eng_nade</code>, <code>eng_drop</code>, <code>game_drop_info</code>, <code>eng_hurt</code>, <code>eng_killed</code>, <code>eng_map_changed</code>, <code>eng_dbg_shot</code>, <code>eng_trail_for</code>, <code>eng_trail_nade</code>, <code>eng_model_replace_remove_owner</code>, <code>eng_light_remove_owner</code>, <code>eng_light_reset</code>, <code>mods_cur_id</code>, <code>db_open</code>, <code>db_close</code>.",
+
+    "content.h2":"Maps, bots, help","content.maps":"Maps","content.mapsp":"Place <code>name.bsp</code> in the <code>maps</code> folder next to the server and add the name to <code>mapcycle.txt</code>, one map per line. Players download the map themselves.",
+    "content.models":"Models and sounds","content.modelsp":"Where to put them is described in the <a href=\"#hosting\">Site files</a> section. The player model is also needed by the server (the <code>models</code> folder): hit detection is based on it.",
+    "content.bots":"Bots","content.botsp":"Empty server? Start bots:","content.botsp2":"All parameters are described in the <a href=\"cbots_docs.html\">bots guide</a>.",
+    "content.help":"If something doesn't work",
+    "content.h1t":"The game doesn't connect to the server","content.h1p":"Check that the server is running, the port is open, and that <code>/csws</code> is configured for an https site.",
+    "content.h2t":"It says «an encrypted client is required»","content.h2p":"Refresh the page.",
+    "content.h3t":"The mod won't enable","content.h3p":"Check <code>enabled = 1</code>, that the mod is built (<code>make mods</code>), and read the server log.",
+    "content.h4t":"A model or sound is missing","content.h4p":"Open the browser console (F12) and look for <code>[assets]</code> or <code>[sound]</code> lines.",
+    "content.h5t":"A setting didn't apply","content.h5p":"<code>server.ini</code> is read only at launch. Restart the server.",
+
+    "dev.h2":"Mods","dev.what":"What is a mod","dev.whatp":"A mod is an add-on program for the server. It changes the rules without you touching the server itself. Each mod has its own folder: <code>mods/name/</code>. Settings for all mods live in one file, <code>mods.ini</code>.",
+    "dev.how":"How to enable or disable a mod",
+    "dev.how1":"Open <code>mods.ini</code> in a plain text editor.",
+    "dev.how2":"Find the mod name in square brackets, e.g. <code>[deathmatch]</code>.",
+    "dev.how3":"Under it write <code>enabled = 1</code> (enable) or <code>enabled = 0</code> (disable).",
+    "dev.how4":"Save the file. Done. The server notices the change by itself — no restart needed.",
+    "dev.more":"Extras","dev.morep":"These commands are typed in a terminal. If you don't need them, skip this part.",
+    "dev.reload":"<strong>Force the server to reload all mods</strong> (Linux only). Replace <code>12345</code> with the server process number, shown by <code>pidof anotherstrike</code>:",
+    "dev.reload2":"On Windows, press Ctrl+Break in the server window instead.",
+    "dev.othercfg":"<strong>Start the server with a different mods settings file:</strong>",
+    "dev.otherfile":"<strong>If a mod file isn't in its own folder</strong>, add a line with the path to it under the mod name in <code>mods.ini</code>:",
+    "dev.write":"How to write your own mod","dev.writep":"A mod is written in C. You need to do two things:",
+    "dev.write1":"Write functions: what to do when something happens.","dev.write2":"List them at the end of the file so the server knows about them.",
+    "dev.writep2":"Such a function is called a hook. For example, the server calls <code>PlayerKilled</code> when someone is killed.",
+    "dev.build":"How to build a mod","dev.buildp":"You need a compiler. Ubuntu and Debian: <code>sudo apt install build-essential</code>. Windows: 64-bit MinGW-w64, its <code>bin</code> folder must be in PATH (and <code>libanotherstrike.a</code> must sit next to the server). Create a <code>mods/mymod/</code> folder, put <code>mymod.c</code> in it, add a <code>[mymod]</code> section with <code>enabled = 1</code> to <code>mods.ini</code>. Then:",
+    "dev.buildp2":"You don't have to stop the server — it picks up the new mod by itself.",
+    "dev.simple":"The simplest mod","dev.simplep":"It writes the name of the dead player to the server window:",
+    "dev.hooks":"Available events (hooks)","dev.th1":"When it happens","dev.th2":"Hook",
+    "dev.hk1":"Mod loaded / unloaded","dev.hk2":"Map loaded / its time ran out","dev.hk3":"Round started / ended","dev.hk4":"Player joined / left","dev.hk5":"Player spawned / died","dev.hk6":"Player changes team (can be denied)","dev.hk7":"Player is being damaged (can be changed or cancelled)","dev.hk8":"Player pressed a number in a menu","dev.hk9":"Player typed a command or chatted","dev.hk10":"Player is just being let onto the server","dev.hk11":"Knife hit","dev.hk12":"Grenade thrown / exploded / flashing","dev.hk13":"Constantly, many times per second","dev.hk14":"Same, but the mod defines round rules",
+    "dev.able":"What a mod can do","dev.th3":"What you need","dev.th4":"Command",
+    "dev.ab1":"Respawn a player","dev.ab2":"Deal damage / kill","dev.ab3":"Message everyone in chat","dev.ab4":"Show a two-item menu for 10 seconds","dev.ab5":"Kick a player","dev.ab6":"Change the map","dev.ab7":"Play a sound to everyone",
+    "dev.slotp":"<code>slot</code> is a player number. <code>-1</code> means «everyone» or «server».",
+    "dev.cfg":"Settings for your mod","dev.cfgp":"In <code>mods.ini</code> you write:","dev.cfgp2":"In code you read that number like this (50 is used if the line is absent):",
+    "dev.errs":"Common mistakes",
+    "dev.err1":"Before working with a player, check they're on the server: <code>players[slot].in_game</code>.",
+    "dev.err2":"A bug in a mod crashes the whole server.",
+    "dev.err3":"If two mods both control rounds, enable only one of them.",
+    "dev.err4":"When a mod reloads, everything it remembered in its variables is lost.",
+    "dev.err5":"Weapons given in <code>PlayerSpawn</code> are immediately overwritten by the game. Health and armor can be changed there."
+  }
+};
+
+const TITLE = {
+  ru: "anotherstrike: руководство",
+  en: "anotherstrike: guide"
+};
+
+let currentLang = "ru";
+document.querySelectorAll("[data-i18n]").forEach(el => { I18N.ru[el.dataset.i18n] = el.innerHTML; });
+
+function applyLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.title = TITLE[lang] || TITLE.ru;
+
+  const dict = I18N[lang] || {};
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    const val = dict[key];
+    if (val === undefined) return; // для ru оставляем разметку
+    if (lang === "ru") { el.innerHTML = val; return; }
+    if (el.tagName === "P" || el.tagName === "SPAN" || el.tagName === "LI" || el.tagName === "B" || el.tagName === "STRONG") {
+      el.innerHTML = val;
+    } else {
+      el.textContent = val;
+    }
+  });
+
+  // Кнопки «Копировать»
+  document.querySelectorAll("pre button").forEach(btn => {
+    btn.textContent = lang === "en" ? "Copy" : "Копировать";
+    btn.dataset.copied = lang === "en" ? "Copied" : "Скопировано";
+  });
+
+  // Кнопки языка
+  document.querySelectorAll(".lang button").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  });
+
+  try { localStorage.setItem("anotherstrike-lang", lang); } catch(e){}
+}
+
+/* ---------- Определение языка ---------- */
+function detectLang(){
+  const urlLang = new URLSearchParams(location.search).get("lang");
+  if (urlLang === "en" || urlLang === "ru") return urlLang;
+  try {
+    const saved = localStorage.getItem("anotherstrike-lang");
+    if (saved === "en" || saved === "ru") return saved;
+  } catch(e){}
+  return (navigator.language || "ru").toLowerCase().startsWith("en") ? "en" : "ru";
+}
+
+/* ---------- Копирование ---------- */
+document.querySelectorAll("pre").forEach(p => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = "Копировать";
+  btn.dataset.copied = "Скопировано";
+  btn.addEventListener("click", () => {
+    const text = p.querySelector("code") ? p.querySelector("code").innerText : p.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = btn.dataset.copied;
+      setTimeout(() => btn.textContent = currentLang === "en" ? "Copy" : "Копировать", 1400);
+    }).catch(()=>{});
+  });
+  p.append(btn);
+});
+
+/* ---------- Переключатель языка ---------- */
+document.querySelectorAll(".lang button").forEach(b => {
+  b.addEventListener("click", () => applyLang(b.dataset.lang));
+});
+
+/* ---------- Активный пункт навигации при прокрутке ---------- */
+(function(){
+  const links = [...document.querySelectorAll("nav a")];
+  const sections = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if (!("IntersectionObserver" in window) || !sections.length) return;
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        links.forEach(l => l.classList.remove("active"));
+        const link = links.find(l => l.getAttribute("href") === "#" + en.target.id);
+        if (link) link.classList.add("active");
+      }
+    });
+  }, { rootMargin: "-55% 0px -40% 0px", threshold: 0 });
+
+  sections.forEach(s => io.observe(s));
+})();
+
+/* ---------- Запуск ---------- */
+applyLang(detectLang());
+</script>
+</html>
