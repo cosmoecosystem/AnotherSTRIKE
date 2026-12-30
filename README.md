@@ -27,3 +27,35 @@
 ## Лицензия
 
 Независимый проект, не связан с Valve.
+
+---
+
+# anotherstrike
+
+A browser-based multiplayer shooter in the spirit of Counter-Strike 1.6. Nothing to install — open the link and play.
+
+**Try it right here: https://ecosmo.space/games/webstrike/**
+
+## Download
+
+**The ready-to-run build is available in [Releases](../../releases).**
+
+## Quick start
+
+1. Download `release.zip` from Releases and unpack it.
+2. Start the server: `server/start_server.bat` (Windows) or `server/start_server.sh` (Linux).
+3. Start the site: `client/start_site.bat`, then open `http://localhost:8000`.
+4. Optional — bots: `cbot/start_bots.bat`.
+
+Full guide — in `docs/anotherstrike_docs.html`.
+
+## What's inside
+
+- `server/` — game server (C, SQLite)
+- `client/` — client (C → WebAssembly, WebGL2) and web layer
+- `cbot/` — bots
+- `server/mods/` — C mods with hot reload
+
+## License
+
+Independent project, not affiliated with Valve.
